@@ -11,7 +11,8 @@ internal static class SetupMessages
 {
     public const string OllamaNotInstalled =
         "Ollama no está instalado. Descárgalo desde su página oficial, instálalo y pulsa «Comprobar de nuevo».";
-    public const string OllamaNotRunning = "Ollama está instalado pero no responde. Ábrelo desde el menú Inicio y pulsa «Comprobar de nuevo».";
+    public const string OllamaNotRunning =
+        "Ollama no responde. VIERNES intentó abrirlo; si sigue sin responder, ábrelo desde el menú Inicio y pulsa «Comprobar de nuevo».";
     public const string ModelReady = "Modelo de lenguaje listo: {0}.";
     public const string ModelMissing = "Falta el modelo «{0}» (unos {1}). Ollama lo descargará de su registro oficial.";
     public const string ModelDownloading = "Descargando el modelo con Ollama…";

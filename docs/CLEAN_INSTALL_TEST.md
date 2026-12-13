@@ -24,8 +24,8 @@ Copy only `artifacts\releases\Viernes.Assistant-win-Setup.exe` and `SHA256SUMS.t
 - [ ] Record times: first answer, voice model load (CPU).
 
 ## Update (needs two versions)
-- [ ] Build 0.7.0 and 0.7.1 (`./build/publish.ps1 -Version 0.7.1`), upload to a GitHub release of `Updates:RepositoryUrl`.
-- [ ] In 0.7.0: *Acerca de → Buscar actualizaciones* finds 0.7.1 → *Instalar y reiniciar* → confirm → app restarts as 0.7.1.
+- [ ] Install 0.1.0, then build a temporary test package `./build/publish.ps1 -Version 0.1.1` (test only; the project version stays 0.1.0) and upload both to a GitHub release of `Updates:RepositoryUrl`.
+- [ ] In 0.1.0: *Acerca de → Buscar actualizaciones* finds 0.1.1 → *Instalar y reiniciar* → confirm → app restarts as 0.1.1.
 - [ ] Settings, voice files and setup state are kept.
 
 ## Uninstall

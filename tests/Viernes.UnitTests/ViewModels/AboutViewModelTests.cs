@@ -25,13 +25,13 @@ public sealed class AboutViewModelTests
     [Fact]
     public async Task InstallUpdate_DeclinedConfirmation_DoesNotDownload()
     {
-        var updater = new FakeUpdater { CanUpdate = true, Available = "0.8.0" };
+        var updater = new FakeUpdater { CanUpdate = true, Available = "0.1.1" };
         var viewModel = Create(updater, confirm: false);
         await viewModel.CheckForUpdatesCommand.ExecuteAsync(null);
 
         await viewModel.InstallUpdateCommand.ExecuteAsync(null);
 
-        Assert.Equal("0.8.0", viewModel.AvailableVersion);
+        Assert.Equal("0.1.1", viewModel.AvailableVersion);
         Assert.False(updater.Downloaded);
         Assert.False(updater.Applied);
     }
@@ -39,7 +39,7 @@ public sealed class AboutViewModelTests
     [Fact]
     public async Task InstallUpdate_Confirmed_DownloadsAndRestarts()
     {
-        var updater = new FakeUpdater { CanUpdate = true, Available = "0.8.0" };
+        var updater = new FakeUpdater { CanUpdate = true, Available = "0.1.1" };
         var viewModel = Create(updater, confirm: true);
         await viewModel.CheckForUpdatesCommand.ExecuteAsync(null);
 
@@ -94,7 +94,7 @@ public sealed class AboutViewModelTests
 
     private sealed class FakeUpdater : IApplicationUpdater
     {
-        public string CurrentVersion => "0.7.0";
+        public string CurrentVersion => "0.1.0";
 
         public bool CanUpdate { get; init; }
 

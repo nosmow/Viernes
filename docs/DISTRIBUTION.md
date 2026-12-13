@@ -13,7 +13,7 @@ creator approves the final result (master prompt §14).
 | Portable | `Viernes.Assistant-win-Portable.zip`: unzip and run, same data folder |
 | Updates | manual only: *Acerca de → Buscar actualizaciones* reads the GitHub releases of `Updates:RepositoryUrl` (empty = disabled); download, confirmation, restart. Settings and models are kept |
 | Uninstall | Windows *Aplicaciones instaladas* → VIERNES. Removes the program; keeps `%LOCALAPPDATA%\Viernes` (settings, logs, voice files). *Acerca de → Borrar mis datos y cerrar* deletes them (only known entries) after the app closes |
-| Ollama | not bundled or installed by VIERNES; the setup window links to ollama.com/download and asks Ollama to pull the model |
+| Ollama | not bundled or installed by VIERNES; the setup window links to ollama.com/download and asks Ollama to pull the model. If Ollama is installed but closed, VIERNES starts it at launch (`Ollama:StartAutomatically`, default true): `ollama app.exe` from `%LOCALAPPDATA%\Programs\Ollama` only (never from PATH), waits up to 30 s, and never stops it on exit |
 
 Alternatives considered: Inno Setup 7 (no built-in updates, admin by default, commercial-use purchase request) and MSIX
 (needs a trusted signing certificate; virtualizes AppData, which breaks Piper and shared data paths).
@@ -25,11 +25,11 @@ Alternatives considered: Inno Setup 7 (no built-in updates, admin by default, co
 ```
 
 Output in `artifacts\` (git-ignored): `publish\` (app folder) and `releases\` (Setup.exe, portable zip, full nupkg,
-`releases.win.json`, `SHA256SUMS.txt`). Version comes from `<Version>` in `Directory.Build.props` (now 0.7.0) or `-Version`.
+`releases.win.json`, `SHA256SUMS.txt`). Version comes from `<Version>` in `Directory.Build.props` (0.1.0 for every delivery until the creator decides otherwise) or `-Version`.
 Keep previous packages in `artifacts\releases` to get delta updates. Publishing a release = uploading those files to a GitHub
 release of the repository set in `Updates:RepositoryUrl` (manual, by the creator).
 
-Measured 2026-12-13 (0.7.0): Setup.exe 94.3 MB, full package 87.2 MB, installed app 220 MB (self-contained .NET + WPF,
+Measured 2026-12-13 (package built as 0.7.0, same content): Setup.exe 94.3 MB, full package 87.2 MB, installed app 220 MB (self-contained .NET + WPF,
 Vulkan Whisper 58 MB). Only Spanish framework resources are shipped (`SatelliteResourceLanguages=es`).
 
 ## Signing

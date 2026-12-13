@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Viernes.App.Presentation;
+using Viernes.Application.LanguageModel;
 using Viernes.Core.Abstractions;
 using Viernes.Core.LanguageModel;
 using Viernes.Core.Setup;
@@ -17,17 +18,20 @@ public sealed partial class ModelSetupViewModel : ObservableObject
     private static readonly Uri OllamaDownloadPage = new("https://ollama.com/download");
 
     private readonly ILanguageModelService languageModel;
+    private readonly ModelServerStarter serverStarter;
     private readonly ILanguageModelInstaller installer;
     private readonly IWebBrowser browser;
     private readonly ILogger<ModelSetupViewModel> logger;
 
     public ModelSetupViewModel(
         ILanguageModelService languageModel,
+        ModelServerStarter serverStarter,
         ILanguageModelInstaller installer,
         IWebBrowser browser,
         ILogger<ModelSetupViewModel> logger)
     {
         this.languageModel = languageModel;
+        this.serverStarter = serverStarter;
         this.installer = installer;
         this.browser = browser;
         this.logger = logger;
@@ -52,7 +56,8 @@ public sealed partial class ModelSetupViewModel : ObservableObject
     [RelayCommand]
     private async Task RefreshAsync(CancellationToken cancellationToken)
     {
-        var availability = await languageModel.CheckAvailabilityAsync(cancellationToken);
+        // Starts Ollama if it is installed but closed, so "Comprobar de nuevo" fixes that case by itself.
+        var availability = await serverStarter.EnsureRunningAsync(cancellationToken);
         IsReady = availability == ModelAvailability.Ready;
         IsModelMissing = availability == ModelAvailability.ModelMissing;
         IsOllamaMissing = availability == ModelAvailability.ServiceUnavailable && !installer.IsServerInstalled();

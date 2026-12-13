@@ -12,7 +12,6 @@ namespace Viernes.Infrastructure.AI.Ollama;
 public sealed class OllamaModelInstaller : ILanguageModelInstaller
 {
     private const string PullPath = "api/pull";
-    private const string ExecutableName = "ollama.exe";
 
     private readonly HttpClient httpClient;
     private readonly Func<Uri> baseUrl;
@@ -25,9 +24,7 @@ public sealed class OllamaModelInstaller : ILanguageModelInstaller
 
     public bool IsServerInstalled()
     {
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-
-        if (File.Exists(Path.Combine(localAppData, "Programs", "Ollama", ExecutableName)))
+        if (File.Exists(Path.Combine(OllamaInstallation.Folder, OllamaInstallation.ServerExecutable)))
         {
             return true;
         }
@@ -35,7 +32,7 @@ public sealed class OllamaModelInstaller : ILanguageModelInstaller
         var searchPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
         return searchPath
             .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Any(folder => Path.IsPathFullyQualified(folder) && File.Exists(Path.Combine(folder, ExecutableName)));
+            .Any(folder => Path.IsPathFullyQualified(folder) && File.Exists(Path.Combine(folder, OllamaInstallation.ServerExecutable)));
     }
 
     public async Task InstallAsync(string modelName, IProgress<TransferProgress> progress, CancellationToken cancellationToken)

@@ -7,6 +7,7 @@ using Viernes.App.ViewModels;
 using Viernes.App.Views;
 using Viernes.Application.Conversation;
 using Viernes.Application.Diagnostics;
+using Viernes.Application.LanguageModel;
 using Viernes.Application.Setup;
 using Viernes.Application.Voice;
 using Viernes.Core.Abstractions;
@@ -75,6 +76,12 @@ internal static class AppHostFactory
             provider.GetRequiredService<IModelResidency>(),
             ollama,
             provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<ModelLifetime>>()));
+        services.AddSingleton<IModelServerLauncher, OllamaServerLauncher>();
+        services.AddSingleton(provider => new ModelServerStarter(
+            provider.GetRequiredService<ILanguageModelService>(),
+            provider.GetRequiredService<IModelServerLauncher>(),
+            ollama.StartAutomatically,
+            TimeProvider.System));
         services.AddSingleton<ConversationService>();
         services.AddSingleton<ISystemInfoProvider, SystemInfoProvider>();
         services.AddSingleton<RequirementsChecker>();

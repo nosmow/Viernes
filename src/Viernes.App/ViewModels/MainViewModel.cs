@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Viernes.App.Configuration;
 using Viernes.App.Presentation;
+using Viernes.Application.LanguageModel;
 
 namespace Viernes.App.ViewModels;
 
@@ -11,6 +12,7 @@ namespace Viernes.App.ViewModels;
 public sealed partial class MainViewModel : ObservableObject
 {
     private readonly LoadedSettings settings;
+    private readonly ModelServerStarter serverStarter;
 
     public MainViewModel(
         AssistantStatusViewModel status,
@@ -21,8 +23,11 @@ public sealed partial class MainViewModel : ObservableObject
         VoiceSettingsViewModel voiceSettings,
         AutomationViewModel automation,
         AboutViewModel about,
+        ModelServerStarter serverStarter,
         LoadedSettings settings)
     {
+        this.serverStarter = serverStarter;
+        serverStarter.Starting += (_, _) => IsStartingModelServer = true;
         About = about;
         Automation = automation;
         Voice = voice;
@@ -52,12 +57,25 @@ public sealed partial class MainViewModel : ObservableObject
 
     public AboutViewModel About { get; }
 
+    /// <summary>True while VIERNES waits for Ollama, which it just started, to answer.</summary>
+    [ObservableProperty]
+    public partial bool IsStartingModelServer { get; set; }
+
     /// <summary>Raised at the first start (setup not completed yet) so the window can show the setup dialog.</summary>
     public event EventHandler? FirstRunSetupRequested;
 
     [RelayCommand]
     private async Task InitializeAsync()
     {
+        try
+        {
+            await serverStarter.EnsureRunningAsync(CancellationToken.None);
+        }
+        finally
+        {
+            IsStartingModelServer = false;
+        }
+
         await SystemStatus.RefreshCommand.ExecuteAsync(null);
 
         // Configuration problems are shown last so they are not replaced by the model check.

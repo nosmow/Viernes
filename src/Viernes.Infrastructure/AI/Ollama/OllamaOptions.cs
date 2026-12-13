@@ -28,6 +28,9 @@ public sealed partial class OllamaOptions
     /// <summary>Frees the model's memory when VIERNES closes instead of waiting for <see cref="KeepAlive"/> to expire.</summary>
     public bool UnloadOnExit { get; set; } = true;
 
+    /// <summary>Starts Ollama when VIERNES opens if it is installed but not running.</summary>
+    public bool StartAutomatically { get; set; } = true;
+
     /// <summary>Loads the model when the microphone is switched on, so the first spoken command answers sooner.</summary>
     public bool PreloadWithMicrophone { get; set; }
 
