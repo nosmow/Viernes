@@ -482,6 +482,17 @@ $RECYCLE.BIN/
 *.swp
 
 # ---- VIERNES specific ----
+# Secrets and environment variables (never commit)
+.env
+.env.*
+!.env.example
+*.env
+secrets.json
+*.secrets.json
+*.pem
+*.key
+*.p12
+
 # User configuration and local data (use config/appsettings.example.json as template)
 appsettings.Development.json
 appsettings.user.json
