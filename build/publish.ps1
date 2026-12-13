@@ -52,6 +52,7 @@ dotnet vpk pack `
     --packTitle VIERNES `
     --packDir $publishDir `
     --mainExe Viernes.App.exe `
+    --icon (Join-Path $root 'src\Viernes.App\Assets\viernes.ico') `
     --shortcuts StartMenuRoot,Desktop `
     --outputDir $releasesDir
 if ($LASTEXITCODE -ne 0) { throw 'vpk pack failed.' }

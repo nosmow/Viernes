@@ -11,6 +11,8 @@
     <StartupObject>Viernes.App.Program</StartupObject>
     <!-- The interface is Spanish: ship only Spanish framework resources (English is built in). -->
     <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
+    <!-- Executable icon (Explorer, taskbar pin, shortcuts). -->
+    <ApplicationIcon>Assets\viernes.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,6 +28,12 @@
     <PackageReference Include="Serilog.Sinks.File" />
     <PackageReference Include="Serilog.Formatting.Compact" />
     <PackageReference Include="Velopack" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Logo embedded for window icons and in-app branding. -->
+    <Resource Include="Assets\viernes.ico" />
+    <Resource Include="Assets\viernes-logo.png" />
   </ItemGroup>
 
   <ItemGroup>

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:Viernes.App.Controls"
         xmlns:views="clr-namespace:Viernes.App.Views"
-        Title="VIERNES" Width="1280" Height="800" MinWidth="980" MinHeight="620"
+        Title="VIERNES" Icon="/Assets/viernes.ico" Width="1280" Height="800" MinWidth="980" MinHeight="620"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource WindowBackgroundBrush}"
         Foreground="{StaticResource TextPrimaryBrush}">

@@ -4,7 +4,11 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="4,16,4,4">
             <TextBlock Text="VERSIÓN" Style="{StaticResource SectionTitleStyle}" />
-            <TextBlock Text="{Binding Version, StringFormat=VIERNES {0}}" FontWeight="SemiBold" />
+            <StackPanel Orientation="Horizontal">
+                <Image Source="/Assets/viernes-logo.png" Width="48" Height="48" Margin="0,0,12,0"
+                       RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Logo de VIERNES" />
+                <TextBlock Text="{Binding Version, StringFormat=VIERNES {0}}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
             <WrapPanel Margin="0,12,0,0">
                 <Button Content="Buscar actualizaciones" Margin="0,0,8,8" Command="{Binding CheckForUpdatesCommand}" />
                 <Button Content="Instalar y reiniciar" Margin="0,0,8,8" Command="{Binding InstallUpdateCommand}" />
