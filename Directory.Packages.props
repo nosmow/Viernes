@@ -1,0 +1,9 @@
+<Project>
+  <!-- Central package versions. Every dependency must also be listed in docs/DEPENDENCIES.md. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup Label="Testing">
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+</Project>

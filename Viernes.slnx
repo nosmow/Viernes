@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Viernes.App/Viernes.App.csproj" />
+    <Project Path="src/Viernes.Application/Viernes.Application.csproj" />
+    <Project Path="src/Viernes.Core/Viernes.Core.csproj" />
+    <Project Path="src/Viernes.Infrastructure/Viernes.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Viernes.UnitTests/Viernes.UnitTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyTitle>VIERNES</AssemblyTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Viernes.Application\Viernes.Application.csproj" />
+    <ProjectReference Include="..\Viernes.Infrastructure\Viernes.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
