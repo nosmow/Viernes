@@ -16,6 +16,7 @@ internal static class UserMessages
     public const string SettingsInvalid = "Ajustes no válidos: {0}";
     public const string SettingsNotSaved = "No se pudieron guardar los ajustes: {0}";
     public const string ModelsListed = "{0} modelos instalados.";
+    public const string DataNotFullyDeleted = "Algunos archivos estaban en uso y no se borraron. Puedes eliminarlos a mano en {0}.";
     public const string UnexpectedError = "Ocurrió un error inesperado. Los detalles están en el registro: {0}";
     public const string MicrophoneOn = "Micrófono activado: di «Viernes» y tu pregunta. Pulsa para apagarlo.";
     public const string MicrophoneOff = "Micrófono apagado. Pulsa para que VIERNES escuche la palabra de activación.";

@@ -4,6 +4,7 @@ using Viernes.Application.Automation;
 using Viernes.Application.Conversation;
 using Viernes.Application.Voice;
 using Viernes.Infrastructure.AI.Ollama;
+using Viernes.Infrastructure.Updates;
 using Viernes.Infrastructure.Voice.Piper;
 using Viernes.Infrastructure.Voice.Whisper;
 
@@ -45,8 +46,15 @@ public static class SettingsLoader
             problems);
 
         var logging = BindSection(configuration, LoggingOptions.SectionName, () => new LoggingOptions(), l => l.Validate(), problems);
+        var updates = BindSection(configuration, UpdateOptions.SectionName, () => new UpdateOptions(), u => u.Validate(), problems);
+        var setup = BindSection(configuration, SetupOptions.SectionName, () => new SetupOptions(), _ => SetupOptions.Validate(), problems);
 
-        return new LoadedSettings(ollama, conversation, assistant, voice, whisper, piper, automation, problems) { Logging = logging };
+        return new LoadedSettings(ollama, conversation, assistant, voice, whisper, piper, automation, problems)
+        {
+            Logging = logging,
+            Updates = updates,
+            Setup = setup,
+        };
     }
 
     private static IConfiguration BuildConfiguration(string settingsFile, List<string> problems)

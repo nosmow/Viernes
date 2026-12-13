@@ -521,3 +521,6 @@ appsettings.user.json
 
 # Benchmark outputs
 benchmarks/results/
+
+# Installer build output (build/publish.ps1)
+/artifacts/

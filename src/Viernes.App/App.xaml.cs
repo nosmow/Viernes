@@ -41,8 +41,21 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         host?.Services.GetService<ModelLifetime>()?.UnloadBeforeExit();
+        var wipeData = host?.Services.GetService<DataWipeRequest>()?.IsRequested == true;
         logger?.LogInformation("VIERNES closed");
+
+        // Disposing the host closes the log file and stops Piper, so their files can be deleted afterwards.
         host?.Dispose();
+
+        if (wipeData && paths is not null && !UserDataCleaner.Wipe(paths))
+        {
+            MessageBox.Show(
+                string.Format(System.Globalization.CultureInfo.CurrentCulture, UserMessages.DataNotFullyDeleted, paths.RootDirectory),
+                "VIERNES",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+
         base.OnExit(e);
     }
 

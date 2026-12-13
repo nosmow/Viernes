@@ -3,6 +3,7 @@ using Viernes.Application.Automation;
 using Viernes.Application.Conversation;
 using Viernes.Application.Voice;
 using Viernes.Infrastructure.AI.Ollama;
+using Viernes.Infrastructure.Updates;
 using Viernes.Infrastructure.Voice.Piper;
 using Viernes.Infrastructure.Voice.Whisper;
 
@@ -22,6 +23,10 @@ public sealed record LoadedSettings(
     IReadOnlyList<string> Problems)
 {
     public LoggingOptions Logging { get; init; } = new();
+
+    public UpdateOptions Updates { get; init; } = new();
+
+    public SetupOptions Setup { get; init; } = new();
 
     public bool HasProblems => Problems.Count > 0;
 }

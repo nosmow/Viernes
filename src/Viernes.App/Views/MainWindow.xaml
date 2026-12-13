@@ -93,6 +93,9 @@
             <TabItem Header="Acciones">
                 <views:AutomationPanel DataContext="{Binding Automation}" />
             </TabItem>
+            <TabItem Header="Acerca de">
+                <views:AboutPanel DataContext="{Binding About}" />
+            </TabItem>
         </TabControl>
     </Grid>
 </Window>

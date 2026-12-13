@@ -7,11 +7,14 @@ using Viernes.App.ViewModels;
 using Viernes.App.Views;
 using Viernes.Application.Conversation;
 using Viernes.Application.Diagnostics;
+using Viernes.Application.Setup;
 using Viernes.Application.Voice;
 using Viernes.Core.Abstractions;
 using Viernes.Infrastructure.AI;
 using Viernes.Infrastructure.AI.Ollama;
 using Viernes.Infrastructure.Configuration;
+using Viernes.Infrastructure.Setup;
+using Viernes.Infrastructure.Updates;
 using Viernes.Infrastructure.Voice.Audio;
 using Viernes.Infrastructure.Voice.Piper;
 using Viernes.Infrastructure.Voice.Whisper;
@@ -37,6 +40,7 @@ internal static class AppHostFactory
         AddLanguageModel(builder.Services, settings.Ollama);
         AddVoice(builder.Services, paths, settings);
         AutomationSetup.AddAutomation(builder.Services, settings.Automation);
+        AddSetup(builder.Services, settings);
         AddPresentation(builder.Services);
         return builder.Build();
     }
@@ -85,6 +89,27 @@ internal static class AppHostFactory
         services.AddSingleton<VoiceListener>();
         services.AddSingleton<SpeechResponder>();
         services.AddSingleton<VoiceRequirementsChecker>();
+    }
+
+    private static void AddSetup(IServiceCollection services, LoadedSettings settings)
+    {
+        // A separate client: downloads must not follow redirects on their own (each hop is checked).
+        services.AddSingleton(_ => new HttpAssetDownloader(HttpAssetDownloader.CreateClient()));
+        services.AddSingleton<IAssetInstaller, AssetInstaller>();
+        services.AddSingleton<VoiceSetup>();
+        services.AddSingleton<ILanguageModelInstaller>(provider => new OllamaModelInstaller(
+            provider.GetRequiredService<HttpClient>(),
+            () => provider.GetRequiredService<OllamaModelSettingsManager>().Options.BaseUrl));
+        services.AddSingleton(settings.Updates);
+        services.AddSingleton<IApplicationUpdater, VelopackApplicationUpdater>();
+        services.AddSingleton<DataWipeRequest>();
+        services.AddSingleton<IConfirmDialog, MessageBoxConfirmDialog>();
+        services.AddTransient<ModelSetupViewModel>();
+        services.AddTransient<VoiceSetupViewModel>();
+        services.AddTransient<SetupViewModel>();
+        services.AddTransient<SetupWindow>();
+        services.AddSingleton<Func<SetupWindow>>(provider => provider.GetRequiredService<SetupWindow>);
+        services.AddSingleton<AboutViewModel>();
     }
 
     private static void AddPresentation(IServiceCollection services)

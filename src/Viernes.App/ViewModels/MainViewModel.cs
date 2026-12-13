@@ -20,8 +20,10 @@ public sealed partial class MainViewModel : ObservableObject
         VoiceViewModel voice,
         VoiceSettingsViewModel voiceSettings,
         AutomationViewModel automation,
+        AboutViewModel about,
         LoadedSettings settings)
     {
+        About = about;
         Automation = automation;
         Voice = voice;
         VoiceSettings = voiceSettings;
@@ -48,6 +50,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     public AutomationViewModel Automation { get; }
 
+    public AboutViewModel About { get; }
+
+    /// <summary>Raised at the first start (setup not completed yet) so the window can show the setup dialog.</summary>
+    public event EventHandler? FirstRunSetupRequested;
+
     [RelayCommand]
     private async Task InitializeAsync()
     {
@@ -60,6 +67,18 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         VoiceSettings.RefreshDevicesCommand.Execute(null);
+        await Settings.RefreshModelsCommand.ExecuteAsync(null);
+
+        if (!settings.Setup.Completed)
+        {
+            FirstRunSetupRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Re-checks everything the setup window may have changed (model, voice files).</summary>
+    public async Task RefreshAfterSetupAsync()
+    {
+        await SystemStatus.RefreshCommand.ExecuteAsync(null);
         await Settings.RefreshModelsCommand.ExecuteAsync(null);
     }
 }

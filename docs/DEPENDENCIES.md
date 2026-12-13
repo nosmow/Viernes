@@ -1,7 +1,7 @@
 # Dependency inventory (internal, living document)
 
 Every package in `Directory.Packages.props` and every external tool/model must be listed here.
-Status: development. Final public version is prepared in Phase 7.
+Status: development (Phase 7: installer). Final public version after the creator's approval.
 
 ## NuGet packages
 
@@ -17,6 +17,7 @@ Status: development. Final public version is prepared in Phase 7.
 | Whisper.net.Runtime | 1.9.1 | Native whisper.cpp CPU libraries (only win-x64 is copied to the output, see `Directory.Build.targets`) | nuget.org (sandrohanea/whisper.net) | MIT |
 | Whisper.net.Runtime.Vulkan | 1.9.1 | Native Vulkan library; GPU recognition with only the graphics driver (win-x64 only in the output, 58 MB) | nuget.org (sandrohanea/whisper.net) | MIT |
 | Microsoft.Extensions.AI.Abstractions | 10.2.0 (transitive, Whisper.net) | — | nuget.org (Microsoft) | MIT |
+| Velopack | 1.2.161 | Viernes.App (install/update hooks in `Program.Main`), Viernes.Infrastructure (manual update check) | nuget.org (velopack/velopack) | MIT |
 | xunit.v3 | 4.0.4 | Tests only | nuget.org (xunit) | Apache-2.0 |
 
 `Whisper.net.Runtime.Cuda` was removed in Phase 6: it needs the CUDA 13 runtime, which is usually absent, and added 312 MB to the output. Vulkan covers NVIDIA, AMD and Intel GPUs; the CPU is the fallback.
@@ -29,6 +30,7 @@ WPF Fluent dark theme (`PresentationFramework.Fluent`) ships with the .NET Deskt
 |---|---|---|---|
 | .NET SDK | 10.0.400 (pinned in `global.json`, rollForward latestFeature) | dotnet.microsoft.com | MIT |
 | Git | 2.45+ | git-scm.com | GPL-2.0 (tool only, not distributed) |
+| vpk (Velopack CLI) | 1.2.161 (local tool, `dotnet-tools.json`) | nuget.org (velopack/velopack) | MIT (build tool only; its Update.exe/Setup stub ship inside the installer, MIT) |
 
 ## External runtimes, models and voices
 
@@ -44,8 +46,14 @@ WPF Fluent dark theme (`PresentationFramework.Fluent`) ships with the .NET Deskt
 | Voice `es_MX-claude-high` (63 MB, 22 050 Hz) | SHA-256 `3ef40a71ea63852cd8ab7e6fa7d2ecdcfa67a0b47c9c48e3f10e02ee02083ea0` | huggingface.co/rhasspy/piper-voices | Repo MIT; MODEL_CARD dataset license Apache-2.0 | No |
 | Voice `es_MX-ald-medium` (63 MB) | SHA-256 `6ca4b9bc22b3fa19792c212822186fa0f34cb73c1bdced6be83e4038aa946e10` | same | Repo MIT; dataset Unlicense | No. **Not usable** with Piper 2023 (config from Piper 1.5: multi-codepoint phonemes); evaluated and deleted |
 
-Hashes of Hugging Face files match the published LFS SHA-256 (`X-Linked-ETag`). Microsoft Defender scan of the Piper binaries is recommended before first use.
+Hashes of Hugging Face files match the published LFS SHA-256 (`X-Linked-ETag`).
+
+First-use downloads (Phase 7, `Application/Setup/SetupCatalog.cs`): the setup window downloads Whisper small, Silero VAD,
+Piper and the `es_MX-claude-high` voice (.onnx + .onnx.json, SHA-256 `1afc81f703c0e4cb3b4d7c0dca096b8b54a98806807f0170cf5eb5557723c12d`)
+from addresses pinned to a commit (Hugging Face: whisper.cpp `5359861c`, whisper-vad `9ffd54a1`, piper-voices `787e2bde`) or
+release tag (Piper `2023.11.14-2`). Only HTTPS to huggingface.co, hf.co, github.com and githubusercontent.com (every redirect
+checked); size and SHA-256 must match or the file is discarded. The language model is downloaded by Ollama itself (`/api/pull`). Microsoft Defender scan of the Piper binaries is recommended before first use.
 
 ## Audit
 
-`dotnet list package --vulnerable --include-transitive` — last run: 2026-12-13 (Phase 4), no vulnerable packages.
+`dotnet list package --vulnerable --include-transitive` — last run: 2026-12-13 (Phase 7, with Velopack), no vulnerable packages.

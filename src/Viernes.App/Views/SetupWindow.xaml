@@ -1,0 +1,79 @@
+<Window x:Class="Viernes.App.Views.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Preparar VIERNES" Width="640" Height="760" MinWidth="520" MinHeight="560"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource WindowBackgroundBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}">
+    <DockPanel Margin="24">
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Right" Content="Terminar" Command="{Binding FinishCommand}"
+                    ToolTip="Puedes volver a abrir esta ventana desde la pestaña «Acerca de»" />
+        </DockPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Preparar VIERNES" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Margin="0,8,0,0" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
+                           Text="Todo funciona en tu equipo. Solo se descarga algo cuando pulsas un botón, desde las fuentes oficiales indicadas, y cada archivo se comprueba con su huella SHA-256 antes de usarlo." />
+
+                <!-- Step 1: language model -->
+                <TextBlock Margin="0,24,0,8" Text="1. MODELO DE LENGUAJE (NECESARIO)" Style="{StaticResource SectionTitleStyle}" />
+                <Border Style="{StaticResource CardStyle}" Padding="16" DataContext="{Binding Model}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        <ProgressBar Margin="0,12,0,0" Height="6" Maximum="1" Value="{Binding Progress}"
+                                     Visibility="{Binding DownloadModelCommand.IsRunning, Converter={StaticResource BooleanToVisibility}}" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="Abrir la página de Ollama" Margin="0,0,8,0" Command="{Binding OpenOllamaDownloadCommand}"
+                                    Visibility="{Binding IsOllamaMissing, Converter={StaticResource BooleanToVisibility}}" />
+                            <Button Content="Descargar modelo" Margin="0,0,8,0" Command="{Binding DownloadModelCommand}"
+                                    Visibility="{Binding IsModelMissing, Converter={StaticResource BooleanToVisibility}}" />
+                            <Button Content="Cancelar" Margin="0,0,8,0" Command="{Binding DownloadModelCancelCommand}"
+                                    Visibility="{Binding DownloadModelCommand.IsRunning, Converter={StaticResource BooleanToVisibility}}" />
+                            <Button Content="Comprobar de nuevo" Command="{Binding RefreshCommand}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Step 2: voice -->
+                <TextBlock Margin="0,24,0,8" Text="2. VOZ (OPCIONAL)" Style="{StaticResource SectionTitleStyle}" />
+                <Border Style="{StaticResource CardStyle}" Padding="16" DataContext="{Binding Voice}">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE73E;"
+                                                   Foreground="{StaticResource AccentBrush}" Margin="0,2,0,0"
+                                                   Visibility="{Binding IsInstalled, Converter={StaticResource BooleanToVisibility}}" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Name}" />
+                                            <TextBlock Text="{Binding License, StringFormat=Licencia: {0}}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding Size}" Style="{StaticResource CaptionStyle}" Margin="12,0,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                        <ProgressBar Margin="0,12,0,0" Height="6" Maximum="1" Value="{Binding Progress}"
+                                     Visibility="{Binding InstallCommand.IsRunning, Converter={StaticResource BooleanToVisibility}}" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="Descargar voz" Margin="0,0,8,0" Command="{Binding InstallCommand}" />
+                            <Button Content="Cancelar" Command="{Binding InstallCancelCommand}"
+                                    Visibility="{Binding InstallCommand.IsRunning, Converter={StaticResource BooleanToVisibility}}" />
+                        </WrapPanel>
+                        <TextBlock Margin="0,12,0,0" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
+                                   Text="Sin voz, VIERNES funciona con el teclado. Fuentes: Hugging Face (Whisper, voces) y GitHub (Piper). Se recomienda analizar Piper con Microsoft Defender." />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

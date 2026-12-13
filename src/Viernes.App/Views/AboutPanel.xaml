@@ -1,0 +1,35 @@
+<UserControl x:Class="Viernes.App.Views.AboutPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="4,16,4,4">
+            <TextBlock Text="VERSIÓN" Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Text="{Binding Version, StringFormat=VIERNES {0}}" FontWeight="SemiBold" />
+            <WrapPanel Margin="0,12,0,0">
+                <Button Content="Buscar actualizaciones" Margin="0,0,8,8" Command="{Binding CheckForUpdatesCommand}" />
+                <Button Content="Instalar y reiniciar" Margin="0,0,8,8" Command="{Binding InstallUpdateCommand}" />
+            </WrapPanel>
+            <ProgressBar Height="6" Maximum="100" Value="{Binding UpdateProgress}"
+                         Visibility="{Binding InstallUpdateCommand.IsRunning, Converter={StaticResource BooleanToVisibility}}" />
+            <TextBlock Margin="0,4,0,0" Text="{Binding UpdateMessage}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite" />
+            <TextBlock Margin="0,8,0,0" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
+                       Text="VIERNES solo consulta GitHub cuando pulsas «Buscar actualizaciones». Tus ajustes y modelos se conservan al actualizar." />
+
+            <Separator Margin="0,24" />
+
+            <TextBlock Text="PREPARACIÓN" Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
+                       Text="Comprueba Ollama y el modelo, o descarga la voz si la omitiste." />
+            <Button Margin="0,12,0,0" HorizontalAlignment="Left" Content="Abrir preparación" Command="{Binding OpenSetupCommand}" />
+
+            <Separator Margin="0,24" />
+
+            <TextBlock Text="TUS DATOS" Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
+                       Text="{Binding DataFolder, StringFormat='Ajustes, registros y archivos de voz se guardan en {0}. Desinstalar VIERNES no los borra.'}" />
+            <Button Margin="0,12,0,0" HorizontalAlignment="Left" Content="Borrar mis datos y cerrar"
+                    Command="{Binding DeleteMyDataCommand}" Foreground="{StaticResource DangerBrush}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

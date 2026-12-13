@@ -1,6 +1,9 @@
 <Project>
   <!-- Shared build settings for every project in the solution. -->
   <PropertyGroup>
+    <!-- Product version (SemVer). The installer package and the update check use it. -->
+    <Version>0.7.0</Version>
+    <Product>VIERNES</Product>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
