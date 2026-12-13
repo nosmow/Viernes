@@ -48,6 +48,12 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial double Temperature { get; set; }
 
     [ObservableProperty]
+    public partial IReadOnlyList<KeepAliveChoice> KeepAliveChoices { get; private set; } = KeepAliveChoice.Defaults;
+
+    [ObservableProperty]
+    public partial KeepAliveChoice? KeepAlive { get; set; }
+
+    [ObservableProperty]
     public partial string? StatusMessage { get; set; }
 
     [RelayCommand]
@@ -74,7 +80,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private async Task SaveAsync(CancellationToken cancellationToken)
     {
-        var preferences = new ModelPreferences(ModelName, Math.Round(Temperature, 2));
+        var keepAlive = KeepAlive?.Value ?? settingsManager.Current.KeepAlive;
+        var preferences = new ModelPreferences(ModelName, Math.Round(Temperature, 2), keepAlive);
         var errors = settingsManager.Validate(preferences);
 
         if (errors.Count > 0)
@@ -88,7 +95,8 @@ public sealed partial class SettingsViewModel : ObservableObject
             await settingsManager.ApplyAsync(preferences, cancellationToken);
             LoadCurrent();
             StatusMessage = Format(UserMessages.SettingsSaved, ModelName);
-            logger.LogInformation("Model preferences applied: {Model}, temperature {Temperature}", ModelName, Temperature);
+            logger.LogInformation(
+                "Model preferences applied: {Model}, temperature {Temperature}, keep alive {KeepAlive}", ModelName, Temperature, keepAlive);
             PreferencesApplied?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -110,6 +118,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         var current = settingsManager.Current;
         ModelName = current.Model;
         Temperature = current.Temperature;
+        KeepAliveChoices = KeepAliveChoice.Including(current.KeepAlive);
+        KeepAlive = KeepAliveChoices.First(choice => choice.Value == current.KeepAlive);
     }
 
     private static string Format(string template, string value) =>

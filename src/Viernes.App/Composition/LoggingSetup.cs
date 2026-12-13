@@ -14,9 +14,9 @@ internal static class LoggingSetup
     private const int RetainedFileCount = 7;
     private const long FileSizeLimitBytes = 10L * 1024 * 1024;
 
-    public static ILogger CreateLogger(string logsDirectory) =>
+    public static ILogger CreateLogger(string logsDirectory, LogEventLevel minimumLevel = LogEventLevel.Information) =>
         new LoggerConfiguration()
-            .MinimumLevel.Information()
+            .MinimumLevel.Is(minimumLevel)
             .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
             .Enrich.FromLogContext()
             .WriteTo.File(

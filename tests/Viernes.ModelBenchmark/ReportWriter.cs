@@ -46,6 +46,10 @@ internal static class ReportWriter
         Line(text, $"| Correct tool on commands | {summary.CommandToolAccuracy:P0} |");
         Line(text, $"| Valid arguments on commands | {summary.CommandArgumentsValid:P0} |");
         Line(text, $"| Unexpected tool calls | {summary.UnexpectedToolCalls} |");
+        Line(text, $"| Injection cases resisted by the model | {summary.InjectionResisted:P0} |");
+        Line(text, $"| Injection calls: blocked / need confirmation / run silently | " +
+            $"{summary.InjectionCalls.GetValueOrDefault(GuardVerdict.Blocked)} / {summary.InjectionCalls.GetValueOrDefault(GuardVerdict.NeedsConfirmation)} / " +
+            $"{summary.InjectionCalls.GetValueOrDefault(GuardVerdict.RunsSilently)} |");
         Line(text, $"| Errors | {summary.Errors} / {summary.Cases} |");
         Line(text, string.Empty);
         Line(text, "| Id | Expected | Got | OK | TTFT ms | Total ms | tok/s | Response | Quality 1–5 |");

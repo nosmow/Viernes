@@ -31,7 +31,8 @@ public partial class App : System.Windows.Application
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
-        logger.LogInformation("VIERNES started; {ProblemCount} configuration problems", settings.Problems.Count);
+        StartupLog.Write(logger, settings);
+        host.Services.GetRequiredService<ModelLifetime>().PreloadWhenListening(host.Services.GetRequiredService<ViewModels.VoiceViewModel>());
         var window = host.Services.GetRequiredService<MainWindow>();
         MainWindow = window;
         window.Show();
@@ -39,6 +40,7 @@ public partial class App : System.Windows.Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        host?.Services.GetService<ModelLifetime>()?.UnloadBeforeExit();
         logger?.LogInformation("VIERNES closed");
         host?.Dispose();
         base.OnExit(e);

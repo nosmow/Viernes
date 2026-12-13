@@ -21,5 +21,7 @@ public sealed record LoadedSettings(
     AutomationOptions Automation,
     IReadOnlyList<string> Problems)
 {
+    public LoggingOptions Logging { get; init; } = new();
+
     public bool HasProblems => Problems.Count > 0;
 }

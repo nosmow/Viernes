@@ -32,7 +32,7 @@ internal static class AppHostFactory
             ContentRootPath = AppContext.BaseDirectory,
         });
 
-        builder.Services.AddSerilog(LoggingSetup.CreateLogger(paths.LogsDirectory), dispose: true);
+        builder.Services.AddSerilog(LoggingSetup.CreateLogger(paths.LogsDirectory, settings.Logging.Level), dispose: true);
         AddSettings(builder.Services, paths, settings);
         AddLanguageModel(builder.Services, settings.Ollama);
         AddVoice(builder.Services, paths, settings);
@@ -58,11 +58,19 @@ internal static class AppHostFactory
         services.AddSingleton(provider => new ReconfigurableLanguageModel(
             new OllamaLanguageModelService(provider.GetRequiredService<HttpClient>(), ollama)));
         services.AddSingleton<ILanguageModelService>(provider => provider.GetRequiredService<ReconfigurableLanguageModel>());
-        services.AddSingleton<IModelSettingsManager>(provider => new OllamaModelSettingsManager(
+        services.AddSingleton(provider => new OllamaModelSettingsManager(
             ollama,
             provider.GetRequiredService<HttpClient>(),
             provider.GetRequiredService<ReconfigurableLanguageModel>(),
             provider.GetRequiredService<UserSettingsStore>()));
+        services.AddSingleton<IModelSettingsManager>(provider => provider.GetRequiredService<OllamaModelSettingsManager>());
+        services.AddSingleton<IModelResidency>(provider => new OllamaModelResidency(
+            provider.GetRequiredService<HttpClient>(),
+            () => provider.GetRequiredService<OllamaModelSettingsManager>().Options));
+        services.AddSingleton(provider => new ModelLifetime(
+            provider.GetRequiredService<IModelResidency>(),
+            ollama,
+            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<ModelLifetime>>()));
         services.AddSingleton<ConversationService>();
         services.AddSingleton<ISystemInfoProvider, SystemInfoProvider>();
         services.AddSingleton<RequirementsChecker>();

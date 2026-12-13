@@ -14,11 +14,12 @@ Status: development. Final public version is prepared in Phase 7.
 | Serilog.Formatting.Compact | 3.1.0 | Viernes.App (JSON log format) | nuget.org (Serilog) | Apache-2.0 |
 | NAudio | 3.3.0 | Viernes.Infrastructure (WASAPI capture/playback, resampling) | nuget.org (Mark Heath, naudio.github.io) | MIT |
 | Whisper.net | 1.9.1 | Viernes.Infrastructure (whisper.cpp bindings, Silero VAD) | nuget.org (sandrohanea/whisper.net) | MIT |
-| Whisper.net.Runtime | 1.9.1 | Native whisper.cpp CPU libraries (~68 MB, all Windows architectures) | nuget.org (sandrohanea/whisper.net) | MIT |
-| Whisper.net.Runtime.Cuda | 1.9.1 | Native CUDA 13 library; used only if the CUDA runtime is installed | nuget.org (sandrohanea/whisper.net) | MIT |
-| Whisper.net.Runtime.Vulkan | 1.9.1 | Native Vulkan library; GPU recognition with only the graphics driver (~150 MB package) | nuget.org (sandrohanea/whisper.net) | MIT |
+| Whisper.net.Runtime | 1.9.1 | Native whisper.cpp CPU libraries (only win-x64 is copied to the output, see `Directory.Build.targets`) | nuget.org (sandrohanea/whisper.net) | MIT |
+| Whisper.net.Runtime.Vulkan | 1.9.1 | Native Vulkan library; GPU recognition with only the graphics driver (win-x64 only in the output, 58 MB) | nuget.org (sandrohanea/whisper.net) | MIT |
 | Microsoft.Extensions.AI.Abstractions | 10.2.0 (transitive, Whisper.net) | — | nuget.org (Microsoft) | MIT |
 | xunit.v3 | 4.0.4 | Tests only | nuget.org (xunit) | Apache-2.0 |
+
+`Whisper.net.Runtime.Cuda` was removed in Phase 6: it needs the CUDA 13 runtime, which is usually absent, and added 312 MB to the output. Vulkan covers NVIDIA, AMD and Intel GPUs; the CPU is the fallback.
 
 WPF Fluent dark theme (`PresentationFramework.Fluent`) ships with the .NET Desktop Runtime (MIT); no extra package.
 

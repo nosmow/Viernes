@@ -54,8 +54,8 @@ The microphone is chosen under the microphone button (or in the *Voz* tab); a ch
 Muted Windows microphones are marked "(silenciado)" and starting to listen on one shows a clear error instead of silently hearing nothing.
 
 ## GPU
-Whisper.net tries CUDA, then Vulkan, then CPU. `Whisper.net.Runtime.Cuda` needs the CUDA 13 runtime (`cudart64_13.dll`, `cublas64_13.dll`), usually absent;
-`Whisper.net.Runtime.Vulkan` only needs the GPU driver, so it is what normally runs.
+Whisper.net tries Vulkan, then CPU. `Whisper.net.Runtime.Vulkan` only needs the GPU driver (NVIDIA, AMD or Intel).
+The CUDA runtime package was removed in Phase 6 (it needs the CUDA 13 runtime, usually absent, and added 312 MB).
 Vulkan compiles its shaders on the first transcription (8–19 s), so `PrepareAsync` warms up with one second of silence while the UI shows "Cargando el modelo de voz…".
 Turning the microphone off frees the model (measured: private memory 1.1 GB → 0.26 GB, GPU 586 MB → 38 MB); turning it on again takes about 2–3 s.
 Changing the microphone keeps the model, because listening restarts at once.

@@ -8,7 +8,7 @@ namespace Viernes.UnitTests.TestDoubles;
 /// </summary>
 internal sealed class FakeModelSettingsManager : IModelSettingsManager
 {
-    public ModelPreferences Current { get; private set; } = new("qwen3:4b-instruct", 0.3);
+    public ModelPreferences Current { get; set; } = new("qwen3:4b-instruct", 0.3);
 
     public Exception? ApplyFailure { get; set; }
 

@@ -83,7 +83,8 @@ and no no word. "Sí, pero no" counts as **no**. Silence until the timeout count
   ],
   "ConfirmationTimeoutSeconds": 15,
   "ToolTimeoutSeconds": 10,
-  "MaxToolRounds": 2
+  "MaxToolRounds": 2,
+  "MaxToolCallsPerRound": 3
 }
 ```
 Listing any application replaces the defaults. Invalid values stop startup with a clear message (`AutomationOptions.Validate`).
@@ -92,6 +93,8 @@ The Settings tab shows the effective list (read only; edit settings.json).
 ## Logging and privacy
 
 Logs keep the tool name, outcome, duration and a short detail, **never** the arguments (they may contain what the user said).
+Since Phase 6 a tool name the model invented is logged as `(unknown)` and unknown argument names are not logged either,
+because both can echo the user's words. Calls beyond `MaxToolCallsPerRound` in one answer are refused (`Skipped`). See `docs/SECURITY.md`.
 
 ## Tests
 

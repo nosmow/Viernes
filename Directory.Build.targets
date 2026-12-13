@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Whisper.net runtime packages copy native libraries for every platform (Linux, x86, ARM64) into the output.
+    VIERNES only runs on 64-bit Windows, so those copies are dropped (about 63 MB). The win-x64 CPU and Vulkan
+    libraries are kept.
+  -->
+  <Target Name="RemoveForeignWhisperRuntimes" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <None Remove="@(None)" Condition="$([System.String]::Copy('%(None.TargetPath)').StartsWith('runtimes/')) and !$([System.String]::Copy('%(None.TargetPath)').Contains('/win-x64/'))" />
+    </ItemGroup>
+  </Target>
+</Project>

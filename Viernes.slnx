@@ -8,6 +8,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Viernes.IntegrationTests/Viernes.IntegrationTests.csproj" />
     <Project Path="tests/Viernes.ModelBenchmark/Viernes.ModelBenchmark.csproj" />
+    <Project Path="tests/Viernes.ResourceProfile/Viernes.ResourceProfile.csproj" />
     <Project Path="tests/Viernes.UnitTests/Viernes.UnitTests.csproj" />
     <Project Path="tests/Viernes.VoiceBenchmark/Viernes.VoiceBenchmark.csproj" />
   </Folder>

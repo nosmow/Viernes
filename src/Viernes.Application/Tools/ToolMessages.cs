@@ -24,6 +24,8 @@ public static class ToolMessages
     public const string WifiOffQuestion = "Si apago el Wi-Fi perderás la conexión a Internet. ¿Lo apago?";
     public const string UrlRejected = "Solo puedo abrir direcciones web normales que empiecen por http o https.";
 
+    public static string TooManyActions(int maximum) => $"No hago más de {maximum} acciones a la vez; pídeme el resto después.";
+
     public static string OutOfRange(int minimum, int maximum) => $"El valor debe estar entre {minimum} y {maximum}.";
 
     public static string AppNotAllowed(string name) =>

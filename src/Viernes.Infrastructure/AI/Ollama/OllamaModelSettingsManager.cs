@@ -33,7 +33,10 @@ public sealed class OllamaModelSettingsManager : IModelSettingsManager
         this.store = store;
     }
 
-    public ModelPreferences Current => new(options.Model, options.Temperature);
+    public ModelPreferences Current => new(options.Model, options.Temperature, options.KeepAlive);
+
+    /// <summary>Settings in effect, including the last applied preferences.</summary>
+    public OllamaOptions Options => options;
 
     public IReadOnlyList<string> Validate(ModelPreferences preferences)
     {
@@ -56,6 +59,7 @@ public sealed class OllamaModelSettingsManager : IModelSettingsManager
         {
             [nameof(OllamaOptions.Model)] = updated.Model,
             [nameof(OllamaOptions.Temperature)] = updated.Temperature,
+            [nameof(OllamaOptions.KeepAlive)] = updated.KeepAlive,
         };
 
         await store.SaveSectionValuesAsync(OllamaOptions.SectionName, values, cancellationToken).ConfigureAwait(false);

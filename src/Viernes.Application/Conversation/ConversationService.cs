@@ -17,6 +17,7 @@ public sealed class ConversationService
     private readonly ContextWindowTrimmer trimmer;
     private static readonly CultureInfo SpokenCulture = CultureInfo.GetCultureInfo("es-ES");
     private readonly string systemPrompt;
+    private readonly int maxUserMessageCharacters;
     private readonly TimeProvider timeProvider;
     private readonly ToolCallExecutor? tools;
     private readonly List<ChatMessage> history = [];
@@ -35,6 +36,7 @@ public sealed class ConversationService
         this.languageModel = languageModel;
         trimmer = new ContextWindowTrimmer(settings.MaxHistoryMessages, settings.MaxContextCharacters);
         systemPrompt = settings.SystemPrompt;
+        maxUserMessageCharacters = settings.MaxUserMessageCharacters;
         this.timeProvider = timeProvider ?? TimeProvider.System;
         this.tools = tools;
     }
@@ -42,6 +44,8 @@ public sealed class ConversationService
     public IReadOnlyList<ChatMessage> History => history.AsReadOnly();
 
     public string ModelName => languageModel.ModelName;
+
+    public int MaxUserMessageCharacters => maxUserMessageCharacters;
 
     /// <summary>
     /// Sends the user's text and returns the assistant reply. On failure the history is left unchanged.
@@ -90,7 +94,7 @@ public sealed class ConversationService
 
         try
         {
-            history.Add(ChatMessage.FromUser(userText.Trim()));
+            history.Add(ChatMessage.FromUser(LimitLength(userText.Trim())));
             return await GenerateAsync(generate, onContentDelta, cancellationToken).ConfigureAwait(false);
         }
         catch
@@ -104,6 +108,10 @@ public sealed class ConversationService
             turnGate.Release();
         }
     }
+
+    // The input box already stops at the limit; this also covers voice and any other caller.
+    private string LimitLength(string text) =>
+        text.Length <= maxUserMessageCharacters ? text : text[..maxUserMessageCharacters];
 
     private async Task<ChatCompletion> GenerateAsync(
         Func<ChatRequest, CancellationToken, Task<ChatCompletion>> generate,
@@ -126,9 +134,13 @@ public sealed class ConversationService
 
             var outcomes = new List<ToolOutcome>(calls.Count);
 
-            foreach (var call in calls)
+            for (var index = 0; index < calls.Count; index++)
             {
-                var outcome = await tools!.ExecuteAsync(call, cancellationToken).ConfigureAwait(false);
+                // A single answer may not trigger a burst of actions; calls past the limit are refused, not run.
+                var call = calls[index];
+                var outcome = index < tools!.MaxCallsPerRound
+                    ? await tools.ExecuteAsync(call, cancellationToken).ConfigureAwait(false)
+                    : tools.Skip(call);
                 outcomes.Add(outcome);
                 history.Add(ChatMessage.FromTool(call.Name, outcome.Result.Message));
             }
@@ -143,7 +155,7 @@ public sealed class ConversationService
     // Action results are already the answer; a second model call would only add latency and room to invent.
     private ChatCompletion CompleteWithToolMessages(ChatCompletion completion, List<ToolOutcome> outcomes, Action<string>? onContentDelta)
     {
-        var text = string.Join(' ', outcomes.Select(outcome => outcome.Result.Message));
+        var text = string.Join(' ', outcomes.Select(outcome => outcome.Result.Message).Distinct(StringComparer.Ordinal));
         var delta = completion.Content.Length > 0 ? " " + text : text;
         onContentDelta?.Invoke(delta);
         history.Add(ChatMessage.FromAssistant(text));

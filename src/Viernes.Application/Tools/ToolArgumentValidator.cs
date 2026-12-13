@@ -26,7 +26,8 @@ public static class ToolArgumentValidator
         {
             if (!properties.TryGetProperty(argument.Name, out var property))
             {
-                return Invalid($"Unknown argument '{argument.Name}'.");
+                // The name is chosen by the model and is not logged.
+                return Invalid("Unknown argument.");
             }
 
             if (CheckValue(argument.Name, property, argument.Value) is { } error)

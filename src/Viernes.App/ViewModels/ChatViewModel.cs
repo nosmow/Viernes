@@ -54,6 +54,8 @@ public sealed partial class ChatViewModel : ObservableObject
 
     public ConfirmationViewModel Confirmation => confirmation;
 
+    public int MaxInputLength => conversation.MaxUserMessageCharacters;
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SendCommand))]
     public partial string InputText { get; set; } = string.Empty;

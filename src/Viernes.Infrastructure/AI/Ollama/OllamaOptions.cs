@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Viernes.Core.LanguageModel;
 
 namespace Viernes.Infrastructure.AI.Ollama;
@@ -5,7 +6,7 @@ namespace Viernes.Infrastructure.AI.Ollama;
 /// <summary>
 /// Settings for the local Ollama runtime, bound from the "Ollama" configuration section.
 /// </summary>
-public sealed class OllamaOptions
+public sealed partial class OllamaOptions
 {
     public const string SectionName = "Ollama";
 
@@ -13,6 +14,7 @@ public sealed class OllamaOptions
     private const int MinContextLength = 512;
     private const int MaxContextLength = 131_072;
     private const double MaxTemperature = 2.0;
+    private static readonly TimeSpan MaxKeepAlive = TimeSpan.FromHours(24);
 
     public Uri BaseUrl { get; set; } = new("http://127.0.0.1:11434");
 
@@ -22,6 +24,12 @@ public sealed class OllamaOptions
 
     /// <summary>How long Ollama keeps the model loaded after a request, e.g. "10m". "0" unloads it immediately.</summary>
     public string KeepAlive { get; set; } = "10m";
+
+    /// <summary>Frees the model's memory when VIERNES closes instead of waiting for <see cref="KeepAlive"/> to expire.</summary>
+    public bool UnloadOnExit { get; set; } = true;
+
+    /// <summary>Loads the model when the microphone is switched on, so the first spoken command answers sooner.</summary>
+    public bool PreloadWithMicrophone { get; set; }
 
     public int ContextLength { get; set; } = 4096;
 
@@ -40,6 +48,7 @@ public sealed class OllamaOptions
         var copy = (OllamaOptions)MemberwiseClone();
         copy.Model = preferences.Model.Trim();
         copy.Temperature = preferences.Temperature;
+        copy.KeepAlive = preferences.KeepAlive.Trim();
         return copy;
     }
 
@@ -72,6 +81,11 @@ public sealed class OllamaOptions
             errors.Add($"Temperature must be between 0 and {MaxTemperature}.");
         }
 
+        if (!IsValidKeepAlive(KeepAlive))
+        {
+            errors.Add("KeepAlive must be 0 or a duration up to 24h such as 30s, 10m or 1h.");
+        }
+
         if (GpuLayers is < 0)
         {
             errors.Add("GpuLayers cannot be negative.");
@@ -79,6 +93,31 @@ public sealed class OllamaOptions
 
         return errors;
     }
+
+    private static bool IsValidKeepAlive(string? value)
+    {
+        if (value is "0")
+        {
+            return true;
+        }
+
+        if (value is null || KeepAlivePattern().Match(value) is not { Success: true } match)
+        {
+            return false;
+        }
+
+        var amount = int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        var duration = match.Groups[2].Value switch
+        {
+            "s" => TimeSpan.FromSeconds(amount),
+            "m" => TimeSpan.FromMinutes(amount),
+            _ => TimeSpan.FromHours(amount),
+        };
+        return duration <= MaxKeepAlive;
+    }
+
+    [GeneratedRegex("^([1-9][0-9]{0,4})(s|m|h)$", RegexOptions.CultureInvariant)]
+    private static partial Regex KeepAlivePattern();
 
     public void EnsureValid()
     {

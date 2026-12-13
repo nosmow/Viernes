@@ -26,7 +26,7 @@ public sealed class WhisperOptions
     /// <summary>Hint that makes the recognizer spell the wake word correctly.</summary>
     public string Prompt { get; set; } = "Viernes.";
 
-    /// <summary>Uses CUDA or Vulkan when available; without a compatible GPU the CPU is used automatically.</summary>
+    /// <summary>Uses Vulkan when available; without a compatible GPU the CPU is used automatically.</summary>
     public bool UseGpu { get; set; } = true;
 
     /// <summary>CPU threads; 0 picks half of the logical processors.</summary>

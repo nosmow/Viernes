@@ -44,7 +44,9 @@ public static class SettingsLoader
             a => a.Validate(),
             problems);
 
-        return new LoadedSettings(ollama, conversation, assistant, voice, whisper, piper, automation, problems);
+        var logging = BindSection(configuration, LoggingOptions.SectionName, () => new LoggingOptions(), l => l.Validate(), problems);
+
+        return new LoadedSettings(ollama, conversation, assistant, voice, whisper, piper, automation, problems) { Logging = logging };
     }
 
     private static IConfiguration BuildConfiguration(string settingsFile, List<string> problems)

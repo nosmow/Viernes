@@ -24,6 +24,9 @@ public sealed record AutomationOptions
     /// <summary>Model calls allowed to request tools in one turn, so a confused model cannot loop.</summary>
     public int MaxToolRounds { get; init; } = 2;
 
+    /// <summary>Tool calls run from one model answer; extra calls are refused so one answer cannot chain many actions.</summary>
+    public int MaxToolCallsPerRound { get; init; } = 3;
+
     public IReadOnlyList<string> Validate()
     {
         var errors = AllowedApplications.SelectMany(application => application.Validate()).ToList();
@@ -41,6 +44,11 @@ public sealed record AutomationOptions
         if (MaxToolRounds is < 1 or > 5)
         {
             errors.Add("MaxToolRounds must be between 1 and 5.");
+        }
+
+        if (MaxToolCallsPerRound is < 1 or > 10)
+        {
+            errors.Add("MaxToolCallsPerRound must be between 1 and 10.");
         }
 
         return errors;

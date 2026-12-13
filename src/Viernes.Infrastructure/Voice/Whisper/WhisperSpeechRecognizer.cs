@@ -28,7 +28,7 @@ public sealed class WhisperSpeechRecognizer : ISpeechRecognizer, IDisposable
         vadModelPath = options.HasVad ? Path.Combine(modelsDirectory, options.VadModel) : null;
     }
 
-    /// <summary>Native backend in use (e.g. Cuda or Cpu), known once the model is loaded.</summary>
+    /// <summary>Native backend in use (e.g. Vulkan or Cpu), known once the model is loaded.</summary>
     public string? Runtime => engine?.Runtime;
 
     public VoiceFailure? CheckAvailability() =>

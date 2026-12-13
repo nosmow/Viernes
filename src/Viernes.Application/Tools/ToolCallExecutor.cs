@@ -27,12 +27,16 @@ public sealed class ToolCallExecutor
         confirmationTimeout = TimeSpan.FromSeconds(options.ConfirmationTimeoutSeconds);
         toolTimeout = TimeSpan.FromSeconds(options.ToolTimeoutSeconds);
         MaxRounds = options.MaxToolRounds;
+        MaxCallsPerRound = options.MaxToolCallsPerRound;
     }
 
     public IReadOnlyList<ToolDefinition> Definitions => registry.Definitions;
 
     /// <summary>Model calls per turn that may request tools.</summary>
     public int MaxRounds { get; }
+
+    /// <summary>Calls run from one model answer.</summary>
+    public int MaxCallsPerRound { get; }
 
     /// <summary>Raised after every call, on the thread that ran it.</summary>
     public event EventHandler<ToolActivity>? ToolExecuted;
@@ -43,8 +47,16 @@ public sealed class ToolCallExecutor
         ArgumentNullException.ThrowIfNull(call);
         var started = timeProvider.GetTimestamp();
         var (outcome, status, detail) = await RunAsync(call, cancellationToken).ConfigureAwait(false);
-        ToolExecuted?.Invoke(this, new ToolActivity(call.Name, status, timeProvider.GetElapsedTime(started), detail));
+        ToolExecuted?.Invoke(this, new ToolActivity(LoggedName(call), status, timeProvider.GetElapsedTime(started), detail));
         return outcome;
+    }
+
+    /// <summary>Refuses a call without running it, because the answer asked for too many actions.</summary>
+    public ToolOutcome Skip(ToolCall call)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+        ToolExecuted?.Invoke(this, new ToolActivity(LoggedName(call), ToolActivityStatus.Skipped, TimeSpan.Zero, "Too many calls in one answer."));
+        return Failed(call.Name, ToolMessages.TooManyActions(MaxCallsPerRound));
     }
 
     private async Task<(ToolOutcome Outcome, ToolActivityStatus Status, string? Detail)> RunAsync(
@@ -112,6 +124,8 @@ public sealed class ToolCallExecutor
             return false;
         }
     }
+
+    private string LoggedName(ToolCall call) => registry.Find(call.Name) is null ? ToolActivity.UnknownToolName : call.Name;
 
     // A refused or failed call is answered directly: the model must not reword or retry it.
     private static ToolOutcome Failed(string toolName, string message) =>

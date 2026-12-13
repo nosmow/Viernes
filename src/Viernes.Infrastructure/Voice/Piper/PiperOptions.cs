@@ -25,7 +25,8 @@ public sealed class PiperOptions
         var errors = new List<string>();
 
         if (ExecutablePath is not null
-            && (!Path.IsPathFullyQualified(ExecutablePath) || !ExecutablePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)))
+            && (!Path.IsPathFullyQualified(ExecutablePath)
+                || !string.Equals(Path.GetFileName(ExecutablePath), ExecutableName, StringComparison.OrdinalIgnoreCase)))
         {
             errors.Add("ExecutablePath must be the absolute path of piper.exe.");
         }

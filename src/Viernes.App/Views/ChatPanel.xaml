@@ -80,6 +80,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBox x:Name="InputBox" Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
+                         MaxLength="{Binding MaxInputLength, Mode=OneTime}"
                          TextWrapping="Wrap" MaxHeight="120" VerticalScrollBarVisibility="Auto"
                          AutomationProperties.Name="Mensaje para VIERNES">
                     <TextBox.InputBindings>

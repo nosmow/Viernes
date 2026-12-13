@@ -82,6 +82,28 @@ public sealed class SettingsViewModelTests
         Assert.Equal(("qwen3:4b-instruct", 0.3), (settings.ModelName, settings.Temperature));
     }
 
+    [Fact]
+    public async Task KeepAlive_IsOfferedAndSaved()
+    {
+        var settings = CreateSettings();
+        Assert.Equal("10m", settings.KeepAlive?.Value);
+
+        settings.KeepAlive = settings.KeepAliveChoices.Single(choice => choice.Value == "0");
+        await settings.SaveCommand.ExecuteAsync(null);
+
+        Assert.Equal("0", manager.Current.KeepAlive);
+    }
+
+    [Fact]
+    public void KeepAlive_SetByHand_IsKeptAsAChoice()
+    {
+        manager.Current = manager.Current with { KeepAlive = "45m" };
+
+        var settings = CreateSettings();
+
+        Assert.Equal("45m", settings.KeepAlive?.Value);
+    }
+
     private SettingsViewModel CreateSettings() =>
         new(manager, model, new AssistantOptions(), NullLogger<SettingsViewModel>.Instance);
 }
