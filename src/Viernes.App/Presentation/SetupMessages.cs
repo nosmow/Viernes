@@ -22,7 +22,7 @@ internal static class SetupMessages
     public const string VoiceDownloading = "Descargando y verificando…";
     public const string Cancelled = "Descarga cancelada. Puedes reanudarla cuando quieras.";
     public const string NotInstalledBuild = "Las actualizaciones solo están disponibles en la versión instalada con el instalador.";
-    public const string NoUpdateSource = "No hay un repositorio de actualizaciones configurado (Updates:RepositoryUrl).";
+    public const string NoUpdateSource = "No hay un repositorio de actualizaciones configurado (Updates:RepositoryUrl en settings.json).";
     public const string UpToDate = "Tienes la última versión.";
     public const string UpdateAvailable = "Hay una versión nueva: {0}.";
     public const string UpdateFailed = "No se pudo consultar o descargar la actualización. Revisa tu conexión e inténtalo más tarde.";

@@ -1,14 +1,17 @@
 namespace Viernes.Infrastructure.Updates;
 
 /// <summary>
-/// Where new versions are published. Empty disables updates; VIERNES only contacts it when the user asks.
+/// Where new versions are published. VIERNES only contacts it when the user presses "Buscar actualizaciones".
 /// </summary>
 public sealed class UpdateOptions
 {
     public const string SectionName = "Updates";
 
-    /// <summary>GitHub repository whose releases hold the installer packages, e.g. https://github.com/owner/repo.</summary>
-    public Uri? RepositoryUrl { get; set; }
+    /// <summary>Official repository of VIERNES; its GitHub releases hold the installer packages.</summary>
+    public static readonly Uri OfficialRepository = new("https://github.com/nosmow/Viernes");
+
+    /// <summary>GitHub repository whose releases hold the installer packages (https://github.com/owner/repo).</summary>
+    public Uri? RepositoryUrl { get; set; } = OfficialRepository;
 
     public bool IncludePrereleases { get; set; }
 

@@ -74,6 +74,15 @@ public sealed class AboutViewModelTests
     public void UpdateOptions_AcceptOnlyGitHubRepositories(string address, bool valid) =>
         Assert.Equal(valid, new UpdateOptions { RepositoryUrl = new Uri(address) }.Validate().Count == 0);
 
+    [Fact]
+    public void UpdateOptions_DefaultToTheValidOfficialRepository()
+    {
+        var options = new UpdateOptions();
+
+        Assert.Equal(UpdateOptions.OfficialRepository, options.RepositoryUrl);
+        Assert.Empty(options.Validate());
+    }
+
     private static AboutViewModel Create(
         FakeUpdater updater,
         bool confirm,
