@@ -3,6 +3,8 @@
 Every package in `Directory.Packages.props` and every external tool/model must be listed here.
 Status: development (Phase 7: installer). Final public version after the creator's approval.
 
+VIERNES license: MIT (`LICENSE`). Compatible with every distributed dependency (MIT and Apache-2.0); GPL components (espeak-ng inside Piper) are not distributed or linked. Notices for distributed components: `THIRD-PARTY-NOTICES.md`, copied into the app folder and installer.
+
 ## NuGet packages
 
 | Package | Version | Used by | Source | License |
