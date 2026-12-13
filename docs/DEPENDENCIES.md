@@ -18,7 +18,13 @@ Status: development. Final public version is prepared in Phase 7.
 
 ## External runtimes, models and voices
 
-None installed yet. Planned: Ollama (Phase 2), Whisper ggml models and Piper voices (Phase 4).
+| Component | Version | Source | License | Distributed with VIERNES |
+|---|---|---|---|---|
+| Ollama | 0.40.22 (installed by the user, Phase 2) | ollama.com / github.com/ollama/ollama | MIT | No, installed by the user |
+| qwen3:4b-instruct (primary, Q4_K_M, 2.5 GB) | tag `qwen3:4b-instruct` | Ollama library | Apache-2.0 (checked with `ollama show --license`) | No |
+| qwen3:1.7b (fallback, Q4_K_M, 1.4 GB) | tag `qwen3:1.7b` | Ollama library | Apache-2.0 (checked with `ollama show --license`) | No |
+
+Planned: Whisper ggml models and Piper voices (Phase 4).
 
 ## Audit
 

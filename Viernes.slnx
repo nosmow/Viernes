@@ -6,6 +6,8 @@
     <Project Path="src/Viernes.Infrastructure/Viernes.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Viernes.IntegrationTests/Viernes.IntegrationTests.csproj" />
+    <Project Path="tests/Viernes.ModelBenchmark/Viernes.ModelBenchmark.csproj" />
     <Project Path="tests/Viernes.UnitTests/Viernes.UnitTests.csproj" />
   </Folder>
 </Solution>

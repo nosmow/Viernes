@@ -499,9 +499,10 @@ appsettings.user.json
 *.local.json
 .claude/
 
-# Downloaded models, voices and third-party binaries (never commit)
-models/
-voices/
+# Downloaded models, voices and third-party binaries (never commit).
+# Folder rules are anchored to the root: Git on Windows ignores case, so "ollama/" would also hide src/**/Ollama/ code.
+/models/
+/voices/
 *.gguf
 *.ggml
 *.bin
@@ -509,8 +510,8 @@ voices/
 *.onnx.json
 *.pt
 *.safetensors
-piper/
-ollama/
+/piper/
+/ollama/
 
 # Audio recordings
 *.wav

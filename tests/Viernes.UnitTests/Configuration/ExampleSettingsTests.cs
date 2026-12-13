@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Viernes.Application.Conversation;
+using Viernes.Infrastructure.AI.Ollama;
 
 namespace Viernes.UnitTests.Configuration;
 
@@ -30,6 +32,30 @@ public sealed partial class ExampleSettingsTests
         var baseUrl = new Uri(document.RootElement.GetProperty("Ollama").GetProperty("BaseUrl").GetString()!);
 
         Assert.True(baseUrl.IsLoopback);
+    }
+
+    [Fact]
+    public void ExampleSettings_OllamaSectionIsValid()
+    {
+        var options = ReadSection<OllamaOptions>(OllamaOptions.SectionName);
+
+        Assert.Empty(options.Validate());
+    }
+
+    [Fact]
+    public void ExampleSettings_ConversationSectionBindsAndKeepsDefaultPrompt()
+    {
+        var settings = ReadSection<ConversationSettings>(ConversationSettings.SectionName);
+
+        Assert.Equal(ConversationSettings.DefaultSystemPrompt, settings.SystemPrompt);
+        Assert.True(settings.MaxHistoryMessages > 0);
+    }
+
+    private static T ReadSection<T>(string sectionName)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(ExampleSettingsPath));
+
+        return document.RootElement.GetProperty(sectionName).Deserialize<T>(JsonSerializerOptions.Web)!;
     }
 
     [GeneratedRegex(@"[A-Za-z]:\\\\")]
