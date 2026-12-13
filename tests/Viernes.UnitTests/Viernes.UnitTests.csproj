@@ -5,6 +5,8 @@
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- Needed to reference the ViewModels of the WPF project. -->
+    <UseWPF>true</UseWPF>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,12 +15,15 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Viernes.Core\Viernes.Core.csproj" />
     <ProjectReference Include="..\..\src\Viernes.Application\Viernes.Application.csproj" />
     <ProjectReference Include="..\..\src\Viernes.Infrastructure\Viernes.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Viernes.App\Viernes.App.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,38 @@
+<UserControl x:Class="Viernes.App.Views.SystemStatusPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Margin="4,16,4,4">
+        <TextBlock Text="REQUISITOS DEL SISTEMA" Style="{StaticResource SectionTitleStyle}" />
+        <ItemsControl ItemsSource="{Binding Checks}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource CardStyle}" Padding="12,10" Margin="0,0,0,8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Ellipse Width="10" Height="10" Margin="0,5,12,0" VerticalAlignment="Top"
+                                     Fill="{Binding Status, Converter={StaticResource CheckStatusToBrush}}" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource CaptionStyle}" />
+                                <TextBlock Text="{Binding StatusLabel}" Style="{StaticResource CaptionStyle}"
+                                           Foreground="{Binding Status, Converter={StaticResource CheckStatusToBrush}}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <DockPanel Margin="0,8,0,0">
+            <Button DockPanel.Dock="Right" Content="Comprobar de nuevo" Command="{Binding RefreshCommand}" />
+            <TextBlock Text="{Binding LastChecked, StringFormat=Última comprobación: {0:HH:mm:ss}}"
+                       Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
+        </DockPanel>
+
+        <TextBlock Margin="0,16,0,0" Style="{StaticResource CaptionStyle}"
+                   Text="Requisitos provisionales: mínimo 4 hilos y 8 GB de RAM; recomendado 8 hilos y 16 GB. La GPU es opcional." />
+    </StackPanel>
+</UserControl>

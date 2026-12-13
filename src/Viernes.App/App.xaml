@@ -1,9 +1,18 @@
-﻿<Application x:Class="Viernes.App.App"
+<Application x:Class="Viernes.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:Viernes.App"
-             StartupUri="MainWindow.xaml">
+             xmlns:presentation="clr-namespace:Viernes.App.Presentation"
+             ShutdownMode="OnMainWindowClose">
     <Application.Resources>
-         
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Fluent dark styles for standard controls (part of WPF since .NET 9), then the VIERNES palette. -->
+                <ResourceDictionary Source="pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.Dark.xaml" />
+                <ResourceDictionary Source="Resources/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />
+            <presentation:ZeroToVisibleConverter x:Key="ZeroToVisible" />
+            <presentation:CheckStatusToBrushConverter x:Key="CheckStatusToBrush" />
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

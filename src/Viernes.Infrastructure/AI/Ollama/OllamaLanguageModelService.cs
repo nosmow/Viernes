@@ -34,21 +34,26 @@ public sealed class OllamaLanguageModelService : ILanguageModelService
 
     public async Task<ModelAvailability> CheckAvailabilityAsync(CancellationToken cancellationToken)
     {
-        using var timeoutSource = guard.CreateTimeoutSource(cancellationToken);
-
         try
         {
-            var tags = await guard.RunAsync(
-                token => GetJsonAsync<OllamaTagsResponse>(TagsPath, token),
-                timeoutSource.Token,
-                cancellationToken).ConfigureAwait(false);
-
-            return tags.Models.Any(tag => IsConfiguredModel(tag.Name)) ? ModelAvailability.Ready : ModelAvailability.ModelMissing;
+            var installed = await ListInstalledModelsAsync(cancellationToken).ConfigureAwait(false);
+            return installed.Any(IsConfiguredModel) ? ModelAvailability.Ready : ModelAvailability.ModelMissing;
         }
         catch (LanguageModelException exception) when (exception.Failure is not LanguageModelFailure.ModelMissing)
         {
             return ModelAvailability.ServiceUnavailable;
         }
+    }
+
+    public async Task<IReadOnlyList<string>> ListInstalledModelsAsync(CancellationToken cancellationToken)
+    {
+        using var timeoutSource = guard.CreateTimeoutSource(cancellationToken);
+        var tags = await guard.RunAsync(
+            token => GetJsonAsync<OllamaTagsResponse>(TagsPath, token),
+            timeoutSource.Token,
+            cancellationToken).ConfigureAwait(false);
+
+        return tags.Models.Select(tag => tag.Name).Order(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
     public async Task<ChatCompletion> CompleteAsync(ChatRequest request, CancellationToken cancellationToken)

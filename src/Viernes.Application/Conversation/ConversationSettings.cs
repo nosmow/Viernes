@@ -19,4 +19,26 @@ public sealed record ConversationSettings
     public int MaxHistoryMessages { get; init; } = 20;
 
     public int MaxContextCharacters { get; init; } = 12_000;
+
+    public IReadOnlyList<string> Validate()
+    {
+        var errors = new List<string>();
+
+        if (string.IsNullOrWhiteSpace(SystemPrompt))
+        {
+            errors.Add("SystemPrompt cannot be empty.");
+        }
+
+        if (MaxHistoryMessages <= 0)
+        {
+            errors.Add("MaxHistoryMessages must be greater than 0.");
+        }
+
+        if (MaxContextCharacters <= SystemPrompt.Length)
+        {
+            errors.Add("MaxContextCharacters must be greater than the length of the system prompt.");
+        }
+
+        return errors;
+    }
 }

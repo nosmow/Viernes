@@ -28,11 +28,38 @@ public sealed class ConversationService
 
     public IReadOnlyList<ChatMessage> History => history.AsReadOnly();
 
+    public string ModelName => languageModel.ModelName;
+
     /// <summary>
     /// Sends the user's text and returns the assistant reply. On failure the history is left unchanged.
     /// </summary>
     /// <exception cref="LanguageModelException">The model could not answer.</exception>
-    public async Task<ChatCompletion> SendAsync(string userText, CancellationToken cancellationToken)
+    public Task<ChatCompletion> SendAsync(string userText, CancellationToken cancellationToken) =>
+        RunTurnAsync(userText, languageModel.CompleteAsync, cancellationToken);
+
+    /// <summary>
+    /// Like <see cref="SendAsync"/>, but reports each piece of text as soon as the model produces it.
+    /// <paramref name="onContentDelta"/> runs on the thread that reads the stream, not on the caller's thread.
+    /// </summary>
+    /// <exception cref="LanguageModelException">The model could not answer.</exception>
+    public Task<ChatCompletion> SendStreamingAsync(
+        string userText,
+        Action<string> onContentDelta,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(onContentDelta);
+        return RunTurnAsync(
+            userText,
+            (request, token) => StreamingTurnCollector.CollectAsync(languageModel.StreamAsync(request, token), onContentDelta, token),
+            cancellationToken);
+    }
+
+    public void Reset() => history.Clear();
+
+    private async Task<ChatCompletion> RunTurnAsync(
+        string userText,
+        Func<ChatRequest, CancellationToken, Task<ChatCompletion>> generate,
+        CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userText);
         await turnGate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -45,7 +72,7 @@ public sealed class ConversationService
             try
             {
                 var request = new ChatRequest(trimmer.Trim(systemMessage, history));
-                var completion = await languageModel.CompleteAsync(request, cancellationToken).ConfigureAwait(false);
+                var completion = await generate(request, cancellationToken).ConfigureAwait(false);
                 history.Add(ChatMessage.FromAssistant(completion.Content) with { ToolCalls = completion.ToolCalls });
                 return completion;
             }
@@ -60,6 +87,4 @@ public sealed class ConversationService
             turnGate.Release();
         }
     }
-
-    public void Reset() => history.Clear();
 }

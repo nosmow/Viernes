@@ -1,0 +1,67 @@
+<Window x:Class="Viernes.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Viernes.App.Controls"
+        xmlns:views="clr-namespace:Viernes.App.Views"
+        Title="VIERNES" Width="1280" Height="800" MinWidth="980" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBackgroundBrush}"
+        Foreground="{StaticResource TextPrimaryBrush}">
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding Chat.SendCancelCommand}" />
+    </Window.InputBindings>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="260" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="360" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Error / warning banner -->
+        <Border Grid.ColumnSpan="3" Margin="0,0,0,16" Padding="14,10" CornerRadius="10"
+                Background="{StaticResource BannerBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1"
+                Visibility="{Binding Status.HasError, Converter={StaticResource BooleanToVisibility}}"
+                AutomationProperties.LiveSetting="Assertive">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Cerrar" Margin="12,0,0,0" VerticalAlignment="Top"
+                        Command="{Binding Status.DismissErrorCommand}" />
+                <TextBlock Text="{Binding Status.ErrorMessage}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <!-- Identity and assistant state -->
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Text="V I E R N E S" Style="{StaticResource BrandTitleStyle}" HorizontalAlignment="Center" />
+            <TextBlock Text="Asistente local" Style="{StaticResource CaptionStyle}" HorizontalAlignment="Center" />
+            <controls:StatusOrb State="{Binding Status.State}" Margin="0,28,0,12"
+                                AutomationProperties.Name="{Binding Status.StateLabel}" />
+            <TextBlock Text="{Binding Status.StateLabel}" FontSize="16" HorizontalAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite" />
+            <Border Margin="0,14,0,0" Padding="10,4" CornerRadius="10" HorizontalAlignment="Center"
+                    Background="{StaticResource SurfaceRaisedBrush}">
+                <TextBlock Text="{Binding SystemStatus.ModelName}" Style="{StaticResource CaptionStyle}" />
+            </Border>
+            <Button Margin="0,24,0,0" Width="56" Height="56" HorizontalAlignment="Center" IsEnabled="False"
+                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20" Content="&#xE720;"
+                    AutomationProperties.Name="Micrófono"
+                    ToolTipService.ShowOnDisabled="True"
+                    ToolTip="El micrófono estará disponible cuando se active el sistema de voz." />
+        </StackPanel>
+
+        <views:ChatPanel Grid.Row="1" Grid.Column="1" Margin="16,0" DataContext="{Binding Chat}" />
+
+        <TabControl Grid.Row="1" Grid.Column="2">
+            <TabItem Header="Estado">
+                <views:SystemStatusPanel DataContext="{Binding SystemStatus}" />
+            </TabItem>
+            <TabItem Header="Ajustes">
+                <views:SettingsPanel DataContext="{Binding Settings}" />
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

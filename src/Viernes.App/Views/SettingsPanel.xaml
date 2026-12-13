@@ -1,0 +1,51 @@
+<UserControl x:Class="Viernes.App.Views.SettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="4,16,4,4">
+            <TextBlock Text="MODELO DE IA" Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Text="Modelo de Ollama" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Actualizar" Margin="8,0,0,0"
+                        Command="{Binding RefreshModelsCommand}" />
+                <ComboBox IsEditable="True" ItemsSource="{Binding InstalledModels}"
+                          Text="{Binding ModelName, UpdateSourceTrigger=PropertyChanged}"
+                          AutomationProperties.Name="Modelo de Ollama" />
+            </DockPanel>
+
+            <TextBlock Margin="0,16,0,4" Style="{StaticResource CaptionStyle}"
+                       Text="{Binding Temperature, StringFormat=Temperatura: {0:0.00}}" />
+            <Slider Minimum="0" Maximum="2" TickFrequency="0.05" IsSnapToTickEnabled="True" SmallChange="0.05"
+                    Value="{Binding Temperature}" AutomationProperties.Name="Temperatura" />
+            <TextBlock Style="{StaticResource CaptionStyle}"
+                       Text="Valores bajos dan respuestas más precisas; valores altos, más creativas." />
+
+            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                <Button Content="Guardar y aplicar" Command="{Binding SaveCommand}" />
+                <Button Content="Descartar cambios" Margin="8,0,0,0" Command="{Binding RevertCommand}" />
+            </StackPanel>
+            <TextBlock Margin="0,8,0,0" Text="{Binding StatusMessage}" Style="{StaticResource CaptionStyle}"
+                       AutomationProperties.LiveSetting="Polite" />
+
+            <Separator Margin="0,24" />
+
+            <TextBlock Text="VOZ E IDIOMA" Style="{StaticResource SectionTitleStyle}" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Idioma" Style="{StaticResource CaptionStyle}" Margin="0,0,16,6" />
+                <TextBlock Grid.Column="1" Text="{Binding LanguageName}" />
+                <TextBlock Grid.Row="1" Text="Palabras de activación" Style="{StaticResource CaptionStyle}" Margin="0,0,16,0" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding WakeWords}" TextWrapping="Wrap" />
+            </Grid>
+            <TextBlock Margin="0,12,0,0" Style="{StaticResource CaptionStyle}"
+                       Text="El micrófono, la voz y la palabra de activación se configurarán aquí cuando el sistema de voz esté disponible." />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

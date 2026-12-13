@@ -1,3 +1,5 @@
+using Viernes.Core.LanguageModel;
+
 namespace Viernes.Infrastructure.AI.Ollama;
 
 /// <summary>
@@ -30,6 +32,16 @@ public sealed class OllamaOptions
 
     /// <summary>Layers offloaded to the GPU (Ollama "num_gpu"). Null lets Ollama decide; 0 forces CPU only.</summary>
     public int? GpuLayers { get; set; }
+
+    /// <summary>Returns a copy with the user's model preferences applied; this instance is not changed.</summary>
+    public OllamaOptions With(ModelPreferences preferences)
+    {
+        ArgumentNullException.ThrowIfNull(preferences);
+        var copy = (OllamaOptions)MemberwiseClone();
+        copy.Model = preferences.Model.Trim();
+        copy.Temperature = preferences.Temperature;
+        return copy;
+    }
 
     public IReadOnlyList<string> Validate()
     {
