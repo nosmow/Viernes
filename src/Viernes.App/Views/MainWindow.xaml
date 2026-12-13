@@ -46,11 +46,36 @@
                     Background="{StaticResource SurfaceRaisedBrush}">
                 <TextBlock Text="{Binding SystemStatus.ModelName}" Style="{StaticResource CaptionStyle}" />
             </Border>
-            <Button Margin="0,24,0,0" Width="56" Height="56" HorizontalAlignment="Center" IsEnabled="False"
+            <Button Margin="0,24,0,0" Width="56" Height="56" HorizontalAlignment="Center"
                     FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20" Content="&#xE720;"
+                    Command="{Binding Voice.ToggleListeningCommand}"
                     AutomationProperties.Name="Micrófono"
-                    ToolTipService.ShowOnDisabled="True"
-                    ToolTip="El micrófono estará disponible cuando se active el sistema de voz." />
+                    AutomationProperties.HelpText="{Binding Voice.MicrophoneLabel}"
+                    ToolTip="{Binding Voice.MicrophoneLabel}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Voice.IsListening}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource BackgroundBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+            <ComboBox Margin="0,12,0,0" Width="240" HorizontalAlignment="Center"
+                      ItemsSource="{Binding VoiceSettings.Microphones}"
+                      SelectedItem="{Binding VoiceSettings.SelectedMicrophone}"
+                      ItemTemplate="{StaticResource AudioDeviceTemplate}"
+                      ItemContainerStyle="{StaticResource AudioDeviceItemStyle}" TextSearch.TextPath="Name"
+                      AutomationProperties.Name="Micrófono a usar"
+                      ToolTip="Micrófono que escucha VIERNES" />
+            <TextBlock Margin="0,8,0,0" HorizontalAlignment="Center" Style="{StaticResource CaptionStyle}"
+                       Text="Cargando el modelo de voz…"
+                       Visibility="{Binding Voice.ToggleListeningCommand.IsRunning, Converter={StaticResource BooleanToVisibility}}" />
+            <TextBlock Margin="0,8,0,0" HorizontalAlignment="Center" Foreground="{StaticResource AccentBrush}"
+                       Text="Te escucho…" AutomationProperties.LiveSetting="Polite"
+                       Visibility="{Binding Voice.IsAwaitingCommand, Converter={StaticResource BooleanToVisibility}}" />
         </StackPanel>
 
         <views:ChatPanel Grid.Row="1" Grid.Column="1" Margin="16,0" DataContext="{Binding Chat}" />
@@ -61,6 +86,9 @@
             </TabItem>
             <TabItem Header="Ajustes">
                 <views:SettingsPanel DataContext="{Binding Settings}" />
+            </TabItem>
+            <TabItem Header="Voz">
+                <views:VoiceSettingsPanel DataContext="{Binding VoiceSettings}" />
             </TabItem>
         </TabControl>
     </Grid>

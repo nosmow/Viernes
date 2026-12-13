@@ -64,4 +64,20 @@
         <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
     </Style>
 
+    <!-- Audio device in a list; muted microphones are flagged because they only deliver silence. -->
+    <DataTemplate x:Key="AudioDeviceTemplate">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{Binding Name}" />
+            <TextBlock x:Name="MutedMark" Text=" (silenciado)" Foreground="{StaticResource WarningBrush}" Visibility="Collapsed" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                <Setter TargetName="MutedMark" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+    <!-- Screen readers announce the device name instead of the item's type. -->
+    <Style x:Key="AudioDeviceItemStyle" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+    </Style>
 </ResourceDictionary>

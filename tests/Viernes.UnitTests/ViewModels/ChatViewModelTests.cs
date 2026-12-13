@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Viernes.App.ViewModels;
 using Viernes.Application.Conversation;
+using Viernes.Application.Voice;
 using Viernes.Core.Assistant;
 using Viernes.Core.LanguageModel;
 using Viernes.UnitTests.TestDoubles;
@@ -81,11 +82,15 @@ public sealed class ChatViewModelTests
         Assert.Empty(chat.Messages);
     }
 
-    private ChatViewModel CreateChat(ScriptedLanguageModel model) =>
+    private ChatViewModel CreateChat(ScriptedLanguageModel model, FakeSynthesizer? synthesizer = null, FakePlayback? playback = null) =>
         new(
             new ConversationService(model, new ConversationSettings()),
             status,
             new InlineUiDispatcher(),
             TimeProvider.System,
+            new ReplySpeaker(
+                new SpeechResponder(synthesizer ?? new FakeSynthesizer(), playback ?? new FakePlayback(), new VoiceOptions()),
+                status,
+                NullLogger<ReplySpeaker>.Instance),
             NullLogger<ChatViewModel>.Instance);
 }

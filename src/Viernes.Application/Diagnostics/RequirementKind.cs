@@ -9,4 +9,7 @@ public enum RequirementKind
     Processor,
     Memory,
     LanguageModel,
+    Microphone,
+    SpeechRecognition,
+    SpeechSynthesis,
 }

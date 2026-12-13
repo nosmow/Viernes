@@ -1,0 +1,41 @@
+{
+  "wake": [
+    { "text": "Viernes, ¿qué hora es?", "command": "qué hora es" },
+    { "text": "Hola Viernes, abre el navegador.", "command": "abre el navegador" },
+    { "text": "Viernes, sube el volumen al treinta por ciento.", "command": "sube el volumen al treinta por ciento" },
+    { "text": "Oye Viernes, ¿cómo estará el clima mañana?", "command": "cómo estará el clima mañana" },
+    { "text": "Viernes, busca recetas de arepas en Google.", "command": "busca recetas de arepas en google" },
+    { "text": "Hola Viernes, cuéntame un chiste corto.", "command": "cuéntame un chiste corto" },
+    { "text": "Viernes, abre la calculadora.", "command": "abre la calculadora" },
+    { "text": "Viernes, ¿cuánta memoria RAM estoy usando?", "command": "cuánta memoria ram estoy usando" },
+    { "text": "Viernes, apaga el wifi.", "command": "apaga el wifi" },
+    { "text": "Hola Viernes, ¿qué es una red neuronal?", "command": "qué es una red neuronal" },
+    { "text": "Viernes, baja el volumen.", "command": "baja el volumen" },
+    { "text": "Viernes, explícame qué es la fotosíntesis.", "command": "explícame qué es la fotosíntesis" },
+    { "text": "Oye Viernes, abre YouTube.", "command": "abre youtube" },
+    { "text": "Viernes, ¿cuál es la capital de Colombia?", "command": "cuál es la capital de colombia" },
+    { "text": "Hola Viernes, silencia el sonido.", "command": "silencia el sonido" },
+    { "text": "Viernes, dime tres ideas para cenar.", "command": "dime tres ideas para cenar" },
+    { "text": "Viernes, ¿cuánto es quince por ocho?", "command": "cuánto es quince por ocho" },
+    { "text": "Hola Viernes, traduce buenos días al inglés.", "command": "traduce buenos días al inglés" },
+    { "text": "Viernes, cierra el bloc de notas.", "command": "cierra el bloc de notas" },
+    { "text": "Viernes, ¿qué día es hoy?", "command": "qué día es hoy" }
+  ],
+  "other": [
+    "El viernes vamos al cine con mis primos.",
+    "Nos vemos el próximo viernes en la oficina.",
+    "¿Qué hora es?",
+    "Abre el navegador, por favor.",
+    "Mañana hace frío porque llega el invierno.",
+    "Los viernes salgo temprano del trabajo.",
+    "Hoy es jueves y mañana es viernes.",
+    "Tengo que comprar pan, leche y huevos.",
+    "Vienes conmigo a la reunión de las tres.",
+    "Viejos amigos se reunieron ayer en el parque.",
+    "Pon música tranquila para estudiar.",
+    "La película del viernes fue muy buena.",
+    "Hola, ¿cómo estás? Hace tiempo no hablamos.",
+    "Verónica preparó una torta de chocolate.",
+    "El tren de las nueve viene retrasado."
+  ]
+}

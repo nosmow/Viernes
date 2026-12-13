@@ -1,6 +1,9 @@
 using Viernes.Application.Assistant;
 using Viernes.Application.Conversation;
+using Viernes.Application.Voice;
 using Viernes.Infrastructure.AI.Ollama;
+using Viernes.Infrastructure.Voice.Piper;
+using Viernes.Infrastructure.Voice.Whisper;
 
 namespace Viernes.App.Configuration;
 
@@ -11,6 +14,9 @@ public sealed record LoadedSettings(
     OllamaOptions Ollama,
     ConversationSettings Conversation,
     AssistantOptions Assistant,
+    VoiceOptions Voice,
+    WhisperOptions Whisper,
+    PiperOptions Piper,
     IReadOnlyList<string> Problems)
 {
     public bool HasProblems => Problems.Count > 0;

@@ -1,7 +1,10 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Viernes.Application.Conversation;
+using Viernes.Application.Voice;
 using Viernes.Infrastructure.AI.Ollama;
+using Viernes.Infrastructure.Voice.Piper;
+using Viernes.Infrastructure.Voice.Whisper;
 
 namespace Viernes.UnitTests.Configuration;
 
@@ -49,6 +52,14 @@ public sealed partial class ExampleSettingsTests
 
         Assert.Equal(ConversationSettings.DefaultSystemPrompt, settings.SystemPrompt);
         Assert.True(settings.MaxHistoryMessages > 0);
+    }
+
+    [Fact]
+    public void ExampleSettings_VoiceSectionsAreValid()
+    {
+        Assert.Empty(ReadSection<VoiceOptions>(VoiceOptions.SectionName).Validate());
+        Assert.Empty(ReadSection<WhisperOptions>(WhisperOptions.SectionName).Validate());
+        Assert.Empty(ReadSection<PiperOptions>(PiperOptions.SectionName).Validate());
     }
 
     private static T ReadSection<T>(string sectionName)

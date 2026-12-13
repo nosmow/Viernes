@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Developer tool: measures wake word activation, false activations, command accuracy and latency. Not shipped. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Viernes.Application\Viernes.Application.csproj" />
+    <ProjectReference Include="..\..\src\Viernes.Infrastructure\Viernes.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="phrases.es.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

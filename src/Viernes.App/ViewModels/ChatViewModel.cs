@@ -19,15 +19,19 @@ public sealed partial class ChatViewModel : ObservableObject
     private readonly AssistantStatusViewModel status;
     private readonly IUiDispatcher dispatcher;
     private readonly TimeProvider timeProvider;
+    private readonly ReplySpeaker replySpeaker;
     private readonly ILogger<ChatViewModel> logger;
+    private string? pendingVoiceCommand;
 
     public ChatViewModel(
         ConversationService conversation,
         AssistantStatusViewModel status,
         IUiDispatcher dispatcher,
         TimeProvider timeProvider,
+        ReplySpeaker replySpeaker,
         ILogger<ChatViewModel> logger)
     {
+        this.replySpeaker = replySpeaker;
         this.conversation = conversation;
         this.status = status;
         this.dispatcher = dispatcher;
@@ -49,15 +53,39 @@ public sealed partial class ChatViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(SendCommand))]
     public partial string InputText { get; set; } = string.Empty;
 
-    private bool CanSend => !string.IsNullOrWhiteSpace(InputText);
+    private bool CanSend => pendingVoiceCommand is not null || !string.IsNullOrWhiteSpace(InputText);
 
     private bool CanClear => Messages.Count > 0 && !SendCommand.IsRunning;
+
+    /// <summary>Sends a recognised voice command; its reply is also spoken. Ignored while another turn is running.</summary>
+    public bool SubmitVoiceCommand(string command)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(command);
+
+        if (SendCommand.IsRunning)
+        {
+            return false;
+        }
+
+        pendingVoiceCommand = command.Trim();
+        SendCommand.Execute(null);
+        return true;
+    }
 
     [RelayCommand(CanExecute = nameof(CanSend), IncludeCancelCommand = true)]
     private async Task SendAsync(CancellationToken cancellationToken)
     {
-        var text = InputText.Trim();
-        InputText = string.Empty;
+        var voiceCommand = pendingVoiceCommand;
+        pendingVoiceCommand = null;
+        var text = voiceCommand ?? InputText.Trim();
+        var speech = voiceCommand is null ? null : replySpeaker.TryStart(cancellationToken);
+
+        // Typed text is consumed; a voice command leaves whatever the user was typing untouched.
+        if (voiceCommand is null)
+        {
+            InputText = string.Empty;
+        }
+
         Messages.Add(new ChatMessageViewModel(ChatRole.User, text, timeProvider.GetLocalNow()));
         var reply = new ChatMessageViewModel(ChatRole.Assistant, string.Empty, timeProvider.GetLocalNow()) { IsStreaming = true };
         Messages.Add(reply);
@@ -67,17 +95,29 @@ public sealed partial class ChatViewModel : ObservableObject
         {
             var completion = await conversation.SendStreamingAsync(
                 text,
-                delta => dispatcher.Post(() => AppendDelta(reply, delta)),
+                delta =>
+                {
+                    speech?.Append(delta);
+                    dispatcher.Post(() => AppendDelta(reply, delta));
+                },
                 cancellationToken);
 
             reply.Text = completion.Content.Length > 0 ? completion.Content : UserMessages.EmptyReply;
-            status.State = AssistantState.Idle;
+            reply.IsStreaming = false;
             LogTurn(completion.Metrics);
+
+            if (speech is not null)
+            {
+                status.State = AssistantState.Responding;
+                reply.Note = await replySpeaker.FinishAsync(speech);
+            }
+
+            status.SetIdle();
         }
         catch (OperationCanceledException)
         {
             reply.Note = UserMessages.ReplyCancelled;
-            status.State = AssistantState.Idle;
+            status.SetIdle();
         }
         catch (LanguageModelException exception)
         {
@@ -89,6 +129,11 @@ public sealed partial class ChatViewModel : ObservableObject
         finally
         {
             reply.IsStreaming = false;
+
+            if (speech is not null)
+            {
+                await speech.DisposeAsync();
+            }
         }
     }
 

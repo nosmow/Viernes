@@ -1,0 +1,32 @@
+<UserControl x:Class="Viernes.App.Views.VoiceSettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="4,16,4,4">
+            <TextBlock Text="DISPOSITIVOS" Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="Los cambios se aplican y guardan al momento." />
+            <TextBlock Text="Micrófono" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+            <ComboBox ItemsSource="{Binding Microphones}" SelectedItem="{Binding SelectedMicrophone}"
+                      ItemTemplate="{StaticResource AudioDeviceTemplate}"
+                      ItemContainerStyle="{StaticResource AudioDeviceItemStyle}" TextSearch.TextPath="Name" AutomationProperties.Name="Micrófono" />
+            <TextBlock Text="Altavoz o auriculares" Style="{StaticResource CaptionStyle}" Margin="0,12,0,4" />
+            <ComboBox ItemsSource="{Binding Speakers}" SelectedItem="{Binding SelectedSpeaker}"
+                      ItemTemplate="{StaticResource AudioDeviceTemplate}"
+                      ItemContainerStyle="{StaticResource AudioDeviceItemStyle}" TextSearch.TextPath="Name" AutomationProperties.Name="Altavoz o auriculares" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                <Button Content="Actualizar lista" Command="{Binding RefreshDevicesCommand}" />
+                <Button Content="Probar voz" Margin="8,0,0,0" Command="{Binding TestVoiceCommand}" />
+            </StackPanel>
+            <TextBlock Margin="0,8,0,0" Text="{Binding StatusMessage}" Style="{StaticResource CaptionStyle}"
+                       TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+
+            <Separator Margin="0,24" />
+
+            <TextBlock Text="PRIVACIDAD" Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
+                       Text="El micrófono está apagado hasta que pulses su botón. El audio se procesa en memoria en este equipo y nunca se guarda ni se envía a Internet. Mientras VIERNES habla deja de escuchar, para no oírse a sí mismo; pulsa Esc o Detener para interrumpirlo." />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

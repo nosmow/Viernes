@@ -3,16 +3,16 @@
 WPF + MVVM (CommunityToolkit.Mvvm), Fluent dark theme plus the VIERNES palette (`src/Viernes.App/Resources/Theme.xaml`).
 
 ## Layout
-- **Left**: brand, animated status orb (`Controls/StatusOrb`), state label, active model, microphone button (disabled until Phase 4).
+- **Left**: brand, animated status orb (`Controls/StatusOrb`), state label, active model, microphone switch (off by default; highlighted while listening; "Te escucho…" after the wake word alone). See `docs/VOICE.md`.
 - **Center**: conversation history with streamed answers, keyboard input (Enter sends, Esc cancels), "Nueva conversación".
-- **Right**: tabs *Estado* (requirements + model readiness) and *Ajustes* (model, temperature, language, wake words).
+- **Right**: tabs *Estado* (requirements, model and voice readiness), *Ajustes* (model, temperature, language, wake words) and *Voz* (microphone, speaker, voice test, privacy notes).
 - **Top banner**: errors and configuration problems, dismissible.
 
 ## Orb states
 | State | Color | Animation |
 |---|---|---|
 | Idle | cyan | slow breathing |
-| Listening (Phase 4) | cyan | breathing + expanding rings |
+| Listening | cyan | breathing + expanding rings |
 | Thinking | violet | breathing + orbiting arc |
 | Responding | teal | breathing + expanding rings |
 | Error | red | breathing |

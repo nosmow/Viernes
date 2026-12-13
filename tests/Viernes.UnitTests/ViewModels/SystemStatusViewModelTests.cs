@@ -18,8 +18,10 @@ public sealed class SystemStatusViewModelTests
 
         await viewModel.RefreshCommand.ExecuteAsync(null);
 
-        Assert.Equal(4, viewModel.Checks.Count);
+        Assert.Equal(7, viewModel.Checks.Count);
         Assert.Contains(viewModel.Checks, item => item.Label == "Memoria RAM" && item.Detail == "32 GB");
+        Assert.Contains(viewModel.Checks, item => item.Label == "Reconocimiento de voz" && item.Detail == "Listo");
+        Assert.Contains(viewModel.Checks, item => item.Label == "Micrófonos" && item.Detail == "1 conectados");
         Assert.True(viewModel.IsModelReady);
         Assert.NotNull(viewModel.LastChecked);
         Assert.False(status.HasError);
@@ -52,5 +54,9 @@ public sealed class SystemStatusViewModelTests
     }
 
     private SystemStatusViewModel CreateViewModel() =>
-        new(new RequirementsChecker(new FakeSystemInfoProvider(), model), status, TimeProvider.System);
+        new(
+            new RequirementsChecker(new FakeSystemInfoProvider(), model),
+            new VoiceRequirementsChecker(new FakeAudioCapture(), new ScriptedSpeechRecognizer(), new FakeSynthesizer()),
+            status,
+            TimeProvider.System);
 }

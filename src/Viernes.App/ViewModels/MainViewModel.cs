@@ -17,14 +17,19 @@ public sealed partial class MainViewModel : ObservableObject
         ChatViewModel chat,
         SettingsViewModel settingsPanel,
         SystemStatusViewModel systemStatus,
+        VoiceViewModel voice,
+        VoiceSettingsViewModel voiceSettings,
         LoadedSettings settings)
     {
+        Voice = voice;
+        VoiceSettings = voiceSettings;
         Status = status;
         Chat = chat;
         Settings = settingsPanel;
         SystemStatus = systemStatus;
         this.settings = settings;
         Settings.PreferencesApplied += (_, _) => SystemStatus.RefreshCommand.Execute(null);
+        VoiceSettings.MicrophoneChanged += async (_, _) => await Voice.RestartIfListeningAsync();
     }
 
     public AssistantStatusViewModel Status { get; }
@@ -34,6 +39,10 @@ public sealed partial class MainViewModel : ObservableObject
     public SettingsViewModel Settings { get; }
 
     public SystemStatusViewModel SystemStatus { get; }
+
+    public VoiceViewModel Voice { get; }
+
+    public VoiceSettingsViewModel VoiceSettings { get; }
 
     [RelayCommand]
     private async Task InitializeAsync()
@@ -46,6 +55,7 @@ public sealed partial class MainViewModel : ObservableObject
             Status.ShowError(UserMessages.ConfigurationProblems(settings.Problems), operationFailed: false);
         }
 
+        VoiceSettings.RefreshDevicesCommand.Execute(null);
         await Settings.RefreshModelsCommand.ExecuteAsync(null);
     }
 }

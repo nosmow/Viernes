@@ -44,8 +44,8 @@
                 <TextBlock Grid.Row="1" Text="Palabras de activación" Style="{StaticResource CaptionStyle}" Margin="0,0,16,0" />
                 <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding WakeWords}" TextWrapping="Wrap" />
             </Grid>
-            <TextBlock Margin="0,12,0,0" Style="{StaticResource CaptionStyle}"
-                       Text="El micrófono, la voz y la palabra de activación se configurarán aquí cuando el sistema de voz esté disponible." />
+            <TextBlock Margin="0,12,0,0" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
+                       Text="El micrófono y el altavoz se eligen en la pestaña Voz. Las palabras de activación se cambian en settings.json." />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

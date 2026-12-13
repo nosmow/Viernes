@@ -13,13 +13,19 @@ namespace Viernes.App.ViewModels;
 public sealed partial class SystemStatusViewModel : ObservableObject
 {
     private readonly RequirementsChecker checker;
+    private readonly VoiceRequirementsChecker voiceChecker;
     private readonly AssistantStatusViewModel status;
     private readonly TimeProvider timeProvider;
     private string? lastModelProblem;
 
-    public SystemStatusViewModel(RequirementsChecker checker, AssistantStatusViewModel status, TimeProvider timeProvider)
+    public SystemStatusViewModel(
+        RequirementsChecker checker,
+        VoiceRequirementsChecker voiceChecker,
+        AssistantStatusViewModel status,
+        TimeProvider timeProvider)
     {
         this.checker = checker;
+        this.voiceChecker = voiceChecker;
         this.status = status;
         this.timeProvider = timeProvider;
     }
@@ -41,7 +47,7 @@ public sealed partial class SystemStatusViewModel : ObservableObject
         var report = await checker.CheckAsync(cancellationToken);
         Checks.Clear();
 
-        foreach (var check in report.Checks)
+        foreach (var check in report.Checks.Concat(voiceChecker.Check()))
         {
             Checks.Add(new RequirementItemViewModel(
                 UserMessages.RequirementLabel(check.Kind),

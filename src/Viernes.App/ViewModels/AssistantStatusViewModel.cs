@@ -19,6 +19,10 @@ public sealed partial class AssistantStatusViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(DismissErrorCommand))]
     public partial string? ErrorMessage { get; set; }
 
+    /// <summary>True while the microphone is on; the resting state is then "listening" instead of "idle".</summary>
+    [ObservableProperty]
+    public partial bool IsListeningEnabled { get; set; }
+
     public string StateLabel => UserMessages.StateLabel(State);
 
     public bool HasError => ErrorMessage is not null;
@@ -44,6 +48,17 @@ public sealed partial class AssistantStatusViewModel : ObservableObject
         }
     }
 
+    /// <summary>Returns to the resting state once a turn ends.</summary>
+    public void SetIdle() => State = IsListeningEnabled ? AssistantState.Listening : AssistantState.Idle;
+
+    partial void OnIsListeningEnabledChanged(bool value)
+    {
+        if (State is AssistantState.Idle or AssistantState.Listening)
+        {
+            SetIdle();
+        }
+    }
+
     [RelayCommand(CanExecute = nameof(HasError))]
     private void DismissError()
     {
@@ -51,7 +66,7 @@ public sealed partial class AssistantStatusViewModel : ObservableObject
 
         if (State == AssistantState.Error)
         {
-            State = AssistantState.Idle;
+            SetIdle();
         }
     }
 }

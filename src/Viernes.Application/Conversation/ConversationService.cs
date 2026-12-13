@@ -1,3 +1,4 @@
+using System.Globalization;
 using Viernes.Core.Abstractions;
 using Viernes.Core.Conversation;
 using Viernes.Core.LanguageModel;
@@ -11,11 +12,13 @@ public sealed class ConversationService
 {
     private readonly ILanguageModelService languageModel;
     private readonly ContextWindowTrimmer trimmer;
-    private readonly ChatMessage systemMessage;
+    private static readonly CultureInfo SpokenCulture = CultureInfo.GetCultureInfo("es-ES");
+    private readonly string systemPrompt;
+    private readonly TimeProvider timeProvider;
     private readonly List<ChatMessage> history = [];
     private readonly SemaphoreSlim turnGate = new(1, 1);
 
-    public ConversationService(ILanguageModelService languageModel, ConversationSettings settings)
+    public ConversationService(ILanguageModelService languageModel, ConversationSettings settings, TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(languageModel);
         ArgumentNullException.ThrowIfNull(settings);
@@ -23,7 +26,8 @@ public sealed class ConversationService
 
         this.languageModel = languageModel;
         trimmer = new ContextWindowTrimmer(settings.MaxHistoryMessages, settings.MaxContextCharacters);
-        systemMessage = ChatMessage.FromSystem(settings.SystemPrompt);
+        systemPrompt = settings.SystemPrompt;
+        this.timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     public IReadOnlyList<ChatMessage> History => history.AsReadOnly();
@@ -56,6 +60,14 @@ public sealed class ConversationService
 
     public void Reset() => history.Clear();
 
+    // The model has no clock; giving it the local time each turn lets it answer "¿qué hora es?" and date questions.
+    private ChatMessage CreateSystemMessage()
+    {
+        var now = timeProvider.GetLocalNow();
+        var stamp = now.ToString("dddd d 'de' MMMM 'de' yyyy, HH:mm", SpokenCulture);
+        return ChatMessage.FromSystem($"{systemPrompt} Current local date and time: {stamp}.");
+    }
+
     private async Task<ChatCompletion> RunTurnAsync(
         string userText,
         Func<ChatRequest, CancellationToken, Task<ChatCompletion>> generate,
@@ -71,7 +83,7 @@ public sealed class ConversationService
 
             try
             {
-                var request = new ChatRequest(trimmer.Trim(systemMessage, history));
+                var request = new ChatRequest(trimmer.Trim(CreateSystemMessage(), history));
                 var completion = await generate(request, cancellationToken).ConfigureAwait(false);
                 history.Add(ChatMessage.FromAssistant(completion.Content) with { ToolCalls = completion.ToolCalls });
                 return completion;

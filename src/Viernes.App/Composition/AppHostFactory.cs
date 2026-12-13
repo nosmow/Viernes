@@ -7,10 +7,14 @@ using Viernes.App.ViewModels;
 using Viernes.App.Views;
 using Viernes.Application.Conversation;
 using Viernes.Application.Diagnostics;
+using Viernes.Application.Voice;
 using Viernes.Core.Abstractions;
 using Viernes.Infrastructure.AI;
 using Viernes.Infrastructure.AI.Ollama;
 using Viernes.Infrastructure.Configuration;
+using Viernes.Infrastructure.Voice.Audio;
+using Viernes.Infrastructure.Voice.Piper;
+using Viernes.Infrastructure.Voice.Whisper;
 using Viernes.Infrastructure.Windows;
 
 namespace Viernes.App.Composition;
@@ -31,6 +35,7 @@ internal static class AppHostFactory
         builder.Services.AddSerilog(LoggingSetup.CreateLogger(paths.LogsDirectory), dispose: true);
         AddSettings(builder.Services, paths, settings);
         AddLanguageModel(builder.Services, settings.Ollama);
+        AddVoice(builder.Services, paths, settings);
         AddPresentation(builder.Services);
         return builder.Build();
     }
@@ -41,6 +46,7 @@ internal static class AppHostFactory
         services.AddSingleton(settings);
         services.AddSingleton(settings.Conversation);
         services.AddSingleton(settings.Assistant);
+        services.AddSingleton(settings.Voice);
         services.AddSingleton(new UserSettingsStore(paths.SettingsFile));
     }
 
@@ -61,12 +67,26 @@ internal static class AppHostFactory
         services.AddSingleton<RequirementsChecker>();
     }
 
+    private static void AddVoice(IServiceCollection services, UserDataPaths paths, LoadedSettings settings)
+    {
+        services.AddSingleton<IAudioCapture, NAudioCapture>();
+        services.AddSingleton<IAudioPlayback, NAudioPlayback>();
+        services.AddSingleton<ISpeechRecognizer>(_ => new WhisperSpeechRecognizer(settings.Whisper, paths.WhisperModelsDirectory));
+        services.AddSingleton<ISpeechSynthesizer>(_ => new PiperSpeechSynthesizer(settings.Piper, paths.PiperDirectory, paths.VoicesDirectory));
+        services.AddSingleton<VoiceListener>();
+        services.AddSingleton<SpeechResponder>();
+        services.AddSingleton<VoiceRequirementsChecker>();
+    }
+
     private static void AddPresentation(IServiceCollection services)
     {
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IUiDispatcher, WpfUiDispatcher>();
         services.AddSingleton<AssistantStatusViewModel>();
+        services.AddSingleton<ReplySpeaker>();
         services.AddSingleton<ChatViewModel>();
+        services.AddSingleton<VoiceViewModel>();
+        services.AddSingleton<VoiceSettingsViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<SystemStatusViewModel>();
         services.AddSingleton<MainViewModel>();

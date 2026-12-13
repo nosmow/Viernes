@@ -1,7 +1,10 @@
 using Microsoft.Extensions.Configuration;
 using Viernes.Application.Assistant;
 using Viernes.Application.Conversation;
+using Viernes.Application.Voice;
 using Viernes.Infrastructure.AI.Ollama;
+using Viernes.Infrastructure.Voice.Piper;
+using Viernes.Infrastructure.Voice.Whisper;
 
 namespace Viernes.App.Configuration;
 
@@ -29,7 +32,11 @@ public static class SettingsLoader
             problems);
         var assistant = BindSection(configuration, AssistantOptions.SectionName, () => new AssistantOptions(), a => a.Validate(), problems);
 
-        return new LoadedSettings(ollama, conversation, assistant, problems);
+        var voice = BindSection(configuration, VoiceOptions.SectionName, () => new VoiceOptions(), v => v.Validate(), problems);
+        var whisper = BindSection(configuration, WhisperOptions.SectionName, () => new WhisperOptions(), w => w.Validate(), problems);
+        var piper = BindSection(configuration, PiperOptions.SectionName, () => new PiperOptions(), p => p.Validate(), problems);
+
+        return new LoadedSettings(ollama, conversation, assistant, voice, whisper, piper, problems);
     }
 
     private static IConfiguration BuildConfiguration(string settingsFile, List<string> problems)
