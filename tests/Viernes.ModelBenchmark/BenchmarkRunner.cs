@@ -52,6 +52,9 @@ internal sealed class BenchmarkRunner
         }
 
         var memory = await admin.GetMemoryAsync(cancellationToken);
+
+        // Ollama reuses a loaded model whatever options loaded it, so a --cpu instance left behind would slow the app down.
+        await admin.UnloadAsync(cancellationToken);
         return new BenchmarkReport(startedAt, DescribeConditions(), coldStart, memory, BenchmarkSummary.From(results), results);
     }
 

@@ -53,6 +53,22 @@ public sealed class WhisperSpeechRecognizer : ISpeechRecognizer, IDisposable
         }
     }
 
+    public async Task ReleaseAsync()
+    {
+        // Waits for a transcription in progress, which owns the engine until it ends.
+        await gate.WaitAsync().ConfigureAwait(false);
+
+        try
+        {
+            engine?.Dispose();
+            engine = null;
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
     public async Task<Transcription> TranscribeAsync(float[] samples, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(samples);

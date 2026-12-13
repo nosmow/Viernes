@@ -12,13 +12,14 @@ internal sealed class WhisperEngine : IDisposable
     private readonly WhisperVadFactory? vadFactory;
     private readonly WhisperVadProcessor? vad;
 
-    private WhisperEngine(WhisperFactory factory, WhisperProcessor processor, WhisperVadFactory? vadFactory, WhisperVadProcessor? vad)
+    private WhisperEngine(WhisperFactory factory, WhisperProcessor processor, WhisperVadFactory? vadFactory, WhisperVadProcessor? vad, bool useGpu)
     {
         this.factory = factory;
         Processor = processor;
         this.vadFactory = vadFactory;
         this.vad = vad;
-        Runtime = RuntimeOptions.LoadedLibrary?.ToString();
+        // The loaded native library is process-wide; with the GPU turned off it still runs on the CPU.
+        Runtime = useGpu ? RuntimeOptions.LoadedLibrary?.ToString() : "Cpu";
     }
 
     public WhisperProcessor Processor { get; }
@@ -38,13 +39,13 @@ internal sealed class WhisperEngine : IDisposable
 
         if (vadModelPath is null)
         {
-            return new WhisperEngine(factory, processor, null, null);
+            return new WhisperEngine(factory, processor, null, null, options.UseGpu);
         }
 
         // The detector is tiny; the CPU avoids competing with the recognizer and the language model for GPU memory.
         var vadFactory = WhisperVadFactory.FromPath(vadModelPath, new WhisperFactoryOptions { UseGpu = false });
         var vad = vadFactory.CreateBuilder().WithThreads(1).Build();
-        return new WhisperEngine(factory, processor, vadFactory, vad);
+        return new WhisperEngine(factory, processor, vadFactory, vad, options.UseGpu);
     }
 
     public bool IsOnCpu => Runtime is null || Runtime.StartsWith("Cpu", StringComparison.Ordinal);

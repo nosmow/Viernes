@@ -1,12 +1,15 @@
 using System.Globalization;
+using Viernes.Application.Tools;
 using Viernes.Core.Abstractions;
 using Viernes.Core.Conversation;
 using Viernes.Core.LanguageModel;
+using Viernes.Core.Tools;
 
 namespace Viernes.Application.Conversation;
 
 /// <summary>
 /// Holds the in-memory history of one session and runs a text turn against the language model.
+/// When tools are available the model may request them; <see cref="ToolCallExecutor"/> decides what really runs.
 /// </summary>
 public sealed class ConversationService
 {
@@ -15,10 +18,15 @@ public sealed class ConversationService
     private static readonly CultureInfo SpokenCulture = CultureInfo.GetCultureInfo("es-ES");
     private readonly string systemPrompt;
     private readonly TimeProvider timeProvider;
+    private readonly ToolCallExecutor? tools;
     private readonly List<ChatMessage> history = [];
     private readonly SemaphoreSlim turnGate = new(1, 1);
 
-    public ConversationService(ILanguageModelService languageModel, ConversationSettings settings, TimeProvider? timeProvider = null)
+    public ConversationService(
+        ILanguageModelService languageModel,
+        ConversationSettings settings,
+        TimeProvider? timeProvider = null,
+        ToolCallExecutor? tools = null)
     {
         ArgumentNullException.ThrowIfNull(languageModel);
         ArgumentNullException.ThrowIfNull(settings);
@@ -28,6 +36,7 @@ public sealed class ConversationService
         trimmer = new ContextWindowTrimmer(settings.MaxHistoryMessages, settings.MaxContextCharacters);
         systemPrompt = settings.SystemPrompt;
         this.timeProvider = timeProvider ?? TimeProvider.System;
+        this.tools = tools;
     }
 
     public IReadOnlyList<ChatMessage> History => history.AsReadOnly();
@@ -39,7 +48,7 @@ public sealed class ConversationService
     /// </summary>
     /// <exception cref="LanguageModelException">The model could not answer.</exception>
     public Task<ChatCompletion> SendAsync(string userText, CancellationToken cancellationToken) =>
-        RunTurnAsync(userText, languageModel.CompleteAsync, cancellationToken);
+        RunTurnAsync(userText, languageModel.CompleteAsync, onContentDelta: null, cancellationToken);
 
     /// <summary>
     /// Like <see cref="SendAsync"/>, but reports each piece of text as soon as the model produces it.
@@ -55,6 +64,7 @@ public sealed class ConversationService
         return RunTurnAsync(
             userText,
             (request, token) => StreamingTurnCollector.CollectAsync(languageModel.StreamAsync(request, token), onContentDelta, token),
+            onContentDelta,
             cancellationToken);
     }
 
@@ -71,32 +81,72 @@ public sealed class ConversationService
     private async Task<ChatCompletion> RunTurnAsync(
         string userText,
         Func<ChatRequest, CancellationToken, Task<ChatCompletion>> generate,
+        Action<string>? onContentDelta,
         CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userText);
         await turnGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        var turnStart = history.Count;
 
         try
         {
-            var userMessage = ChatMessage.FromUser(userText.Trim());
-            history.Add(userMessage);
-
-            try
-            {
-                var request = new ChatRequest(trimmer.Trim(CreateSystemMessage(), history));
-                var completion = await generate(request, cancellationToken).ConfigureAwait(false);
-                history.Add(ChatMessage.FromAssistant(completion.Content) with { ToolCalls = completion.ToolCalls });
-                return completion;
-            }
-            catch
-            {
-                history.Remove(userMessage);
-                throw;
-            }
+            history.Add(ChatMessage.FromUser(userText.Trim()));
+            return await GenerateAsync(generate, onContentDelta, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            // Actions that already ran stay done; only the unfinished exchange is forgotten.
+            history.RemoveRange(turnStart, history.Count - turnStart);
+            throw;
         }
         finally
         {
             turnGate.Release();
         }
+    }
+
+    private async Task<ChatCompletion> GenerateAsync(
+        Func<ChatRequest, CancellationToken, Task<ChatCompletion>> generate,
+        Action<string>? onContentDelta,
+        CancellationToken cancellationToken)
+    {
+        for (var round = 0; ; round++)
+        {
+            // After the last allowed round tools are no longer offered, so the model has to answer in words.
+            var offered = tools is not null && round < tools.MaxRounds ? tools.Definitions : [];
+            var request = new ChatRequest(trimmer.Trim(CreateSystemMessage(), history)) { Tools = offered };
+            var completion = await generate(request, cancellationToken).ConfigureAwait(false);
+            var calls = offered.Count > 0 ? completion.ToolCalls : [];
+            history.Add(ChatMessage.FromAssistant(completion.Content) with { ToolCalls = calls });
+
+            if (calls.Count == 0)
+            {
+                return completion;
+            }
+
+            var outcomes = new List<ToolOutcome>(calls.Count);
+
+            foreach (var call in calls)
+            {
+                var outcome = await tools!.ExecuteAsync(call, cancellationToken).ConfigureAwait(false);
+                outcomes.Add(outcome);
+                history.Add(ChatMessage.FromTool(call.Name, outcome.Result.Message));
+            }
+
+            if (outcomes.TrueForAll(outcome => outcome.ReplyMode == ToolReplyMode.Direct))
+            {
+                return CompleteWithToolMessages(completion, outcomes, onContentDelta);
+            }
+        }
+    }
+
+    // Action results are already the answer; a second model call would only add latency and room to invent.
+    private ChatCompletion CompleteWithToolMessages(ChatCompletion completion, List<ToolOutcome> outcomes, Action<string>? onContentDelta)
+    {
+        var text = string.Join(' ', outcomes.Select(outcome => outcome.Result.Message));
+        var delta = completion.Content.Length > 0 ? " " + text : text;
+        onContentDelta?.Invoke(delta);
+        history.Add(ChatMessage.FromAssistant(text));
+        return completion with { Content = completion.Content + delta, ToolCalls = [] };
     }
 }

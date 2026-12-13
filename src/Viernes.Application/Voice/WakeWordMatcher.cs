@@ -7,6 +7,9 @@ public sealed class WakeWordMatcher
 {
     // Only these may precede the wake phrase, so "el viernes vamos al cine" does not activate the assistant.
     private static readonly HashSet<string> LeadingFillers = new(StringComparer.Ordinal) { "oye", "eh", "ey", "hey", "ok", "okay", "bueno", "ah" };
+    // Real words one letter away from a wake word: close enough for the fuzzy match, but said every day.
+    // "¿Vienes conmigo…?" activated the assistant in the voice benchmark.
+    private static readonly HashSet<string> LookAlikeWords = new(StringComparer.Ordinal) { "vienes" };
     private static readonly char[] CommandLeadingMarks = [',', '.', ':', ';', '-', '!', '¡'];
 
     private readonly string[][] phrases;
@@ -63,7 +66,9 @@ public sealed class WakeWordMatcher
 
         for (var offset = 0; offset < phrase.Length; offset++)
         {
-            if (!SpokenWord.SoundsAlike(normalized[spoken[start + offset]], phrase[offset]))
+            var heard = normalized[spoken[start + offset]];
+
+            if (LookAlikeWords.Contains(heard) || !SpokenWord.SoundsAlike(heard, phrase[offset]))
             {
                 return false;
             }

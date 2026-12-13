@@ -6,8 +6,7 @@ using Viernes.VoiceBenchmark;
 // Default: every downloaded model on GPU and CPU. Requires Piper and the Whisper models in %LOCALAPPDATA%\Viernes.
 string[] defaultRuns =
 [
-    "ggml-base.bin:gpu", "ggml-small.bin:gpu", "ggml-large-v3-turbo-q5_0.bin:gpu",
-    "ggml-base.bin:cpu", "ggml-small.bin:cpu", "ggml-large-v3-turbo-q5_0.bin:cpu",
+    "ggml-small.bin:gpu", "ggml-large-v3-turbo-q5_0.bin:gpu", "ggml-small.bin:cpu",
 ];
 var output = args.Length > 0 ? args[0] : "VOICE_BENCHMARK.md";
 var runs = args.Length > 1 ? args[1..] : defaultRuns;

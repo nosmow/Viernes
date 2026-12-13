@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using Viernes.Core.Abstractions;
 using Viernes.Core.LanguageModel;
+using Viernes.Core.Tools;
 
 namespace Viernes.UnitTests.TestDoubles;
 
@@ -27,6 +28,12 @@ internal sealed class ScriptedLanguageModel : ILanguageModelService
     public ScriptedLanguageModel Answer(string content)
     {
         answers.Enqueue(_ => Task.FromResult(new ChatCompletion(content, [], GenerationMetrics.Empty)));
+        return this;
+    }
+
+    public ScriptedLanguageModel AnswerWithTools(params ToolCall[] calls)
+    {
+        answers.Enqueue(_ => Task.FromResult(new ChatCompletion(string.Empty, calls, GenerationMetrics.Empty)));
         return this;
     }
 

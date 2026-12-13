@@ -90,6 +90,9 @@
             <TabItem Header="Voz">
                 <views:VoiceSettingsPanel DataContext="{Binding VoiceSettings}" />
             </TabItem>
+            <TabItem Header="Acciones">
+                <views:AutomationPanel DataContext="{Binding Automation}" />
+            </TabItem>
         </TabControl>
     </Grid>
 </Window>

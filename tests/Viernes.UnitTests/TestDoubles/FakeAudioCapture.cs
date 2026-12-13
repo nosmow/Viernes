@@ -9,6 +9,7 @@ namespace Viernes.UnitTests.TestDoubles;
 /// </summary>
 internal sealed class FakeAudioCapture : IAudioCapture
 {
+    private const int LeadSilenceMilliseconds = 500;
     private readonly List<float[]> chunks = [];
 
     public VoiceException? FailAtEnd { get; set; }
@@ -59,7 +60,9 @@ internal sealed class FakeAudioCapture : IAudioCapture
 
     private FakeAudioCapture Add(int milliseconds, float level)
     {
-        chunks.Add(Tone(milliseconds, level));
+        // A real microphone starts with room sound, which the detector measures before it reports speech.
+        float[] chunk = chunks.Count == 0 ? [.. Tone(LeadSilenceMilliseconds, 0f), .. Tone(milliseconds, level)] : Tone(milliseconds, level);
+        chunks.Add(chunk);
         return this;
     }
 }

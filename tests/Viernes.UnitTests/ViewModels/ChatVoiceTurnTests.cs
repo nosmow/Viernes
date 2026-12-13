@@ -96,5 +96,6 @@ public sealed class ChatVoiceTurnTests
             new InlineUiDispatcher(),
             TimeProvider.System,
             new ReplySpeaker(new SpeechResponder(synthesizer, playback, new VoiceOptions()), status, NullLogger<ReplySpeaker>.Instance),
+            new ConfirmationViewModel(new InlineUiDispatcher()),
             NullLogger<ChatViewModel>.Instance);
 }

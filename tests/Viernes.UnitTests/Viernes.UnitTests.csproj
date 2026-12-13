@@ -28,6 +28,7 @@
 
   <ItemGroup>
     <None Include="..\..\config\appsettings.example.json" Link="TestData\appsettings.example.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Viernes.ModelBenchmark\cases.es.json" Link="TestData\cases.es.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -58,6 +58,32 @@ public sealed class VoiceViewModelTests
         Assert.Contains("desconectó", status.ErrorMessage, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task TurningMicrophoneOff_FreesTheSpeechModel()
+    {
+        var recognizer = new ScriptedSpeechRecognizer();
+        var (voice, _) = Create(new FakeAudioCapture { WaitAtEnd = true }, recognizer);
+
+        await voice.ToggleListeningCommand.ExecuteAsync(null);
+        await voice.ToggleListeningCommand.ExecuteAsync(null);
+        await WaitForAsync(() => !voice.IsListening);
+
+        Assert.Equal(1, recognizer.ReleaseCount);
+    }
+
+    [Fact]
+    public async Task ChangingMicrophone_KeepsTheSpeechModelLoaded()
+    {
+        var recognizer = new ScriptedSpeechRecognizer();
+        var (voice, _) = Create(new FakeAudioCapture { WaitAtEnd = true }, recognizer);
+
+        await voice.ToggleListeningCommand.ExecuteAsync(null);
+        await voice.RestartIfListeningAsync();
+
+        Assert.True(voice.IsListening);
+        Assert.Equal(0, recognizer.ReleaseCount);
+    }
+
     private (VoiceViewModel Voice, ChatViewModel Chat) Create(
         FakeAudioCapture capture,
         ScriptedSpeechRecognizer recognizer,
@@ -70,9 +96,11 @@ public sealed class VoiceViewModelTests
             dispatcher,
             TimeProvider.System,
             new ReplySpeaker(new SpeechResponder(synthesizer, playback, new VoiceOptions()), status, NullLogger<ReplySpeaker>.Instance),
+            new ConfirmationViewModel(new InlineUiDispatcher()),
             NullLogger<ChatViewModel>.Instance);
         var listener = new VoiceListener(capture, recognizer, new VoiceOptions(), new AssistantOptions(), TimeProvider.System);
-        var voice = new VoiceViewModel(listener, recognizer, synthesizer, chat, status, dispatcher, NullLogger<VoiceViewModel>.Instance);
+        var answers = new VoiceAnswerRouter(listener, chat.Confirmation, chat, dispatcher);
+        var voice = new VoiceViewModel(listener, recognizer, synthesizer, chat, answers, status, dispatcher, NullLogger<VoiceViewModel>.Instance);
         return (voice, chat);
     }
 

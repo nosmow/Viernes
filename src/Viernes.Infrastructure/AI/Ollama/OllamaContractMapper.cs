@@ -38,6 +38,7 @@ internal static class OllamaContractMapper
             ToolCalls = message.ToolCalls.Count == 0
                 ? null
                 : message.ToolCalls.Select(call => new OllamaToolCall(new OllamaFunctionCall(call.Name, call.Arguments))).ToArray(),
+            ToolName = message.ToolName,
         };
 
     private static OllamaTool ToWire(ToolDefinition tool) =>

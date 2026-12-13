@@ -10,10 +10,10 @@ public sealed class WhisperOptions
 
     private const int MaxThreads = 64;
 
-    public string Model { get; set; } = "ggml-large-v3-turbo-q5_0.bin";
+    public string Model { get; set; } = "ggml-small.bin";
 
     /// <summary>
-    /// Used instead of <see cref="Model"/> when no GPU backend loads: large models are too slow on a CPU (≈12 s per phrase).
+    /// Used instead of <see cref="Model"/> when no GPU backend loads, if <see cref="Model"/> is a large model too slow on a CPU (≈12 s per phrase).
     /// Empty keeps <see cref="Model"/>.
     /// </summary>
     public string CpuModel { get; set; } = "ggml-small.bin";

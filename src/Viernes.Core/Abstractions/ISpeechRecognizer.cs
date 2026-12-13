@@ -14,6 +14,9 @@ public interface ISpeechRecognizer
     /// <exception cref="VoiceException">The model is missing or cannot be loaded.</exception>
     Task PrepareAsync(CancellationToken cancellationToken);
 
+    /// <summary>Frees the model's memory (RAM and GPU); the next call loads it again.</summary>
+    Task ReleaseAsync();
+
     /// <param name="samples">Mono samples at <see cref="AudioFormat.CaptureSampleRate"/>.</param>
     /// <exception cref="VoiceException">The model is missing or recognition failed.</exception>
     Task<Transcription> TranscribeAsync(float[] samples, CancellationToken cancellationToken);

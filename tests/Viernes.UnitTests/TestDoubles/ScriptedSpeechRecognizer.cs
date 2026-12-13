@@ -24,7 +24,15 @@ internal sealed class ScriptedSpeechRecognizer : ISpeechRecognizer
 
     public VoiceFailure? CheckAvailability() => Failure;
 
+    public int ReleaseCount { get; private set; }
+
     public Task PrepareAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task ReleaseAsync()
+    {
+        ReleaseCount++;
+        return Task.CompletedTask;
+    }
 
     public Task<Transcription> TranscribeAsync(float[] samples, CancellationToken cancellationToken)
     {

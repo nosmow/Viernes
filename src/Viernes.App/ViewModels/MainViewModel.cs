@@ -19,8 +19,10 @@ public sealed partial class MainViewModel : ObservableObject
         SystemStatusViewModel systemStatus,
         VoiceViewModel voice,
         VoiceSettingsViewModel voiceSettings,
+        AutomationViewModel automation,
         LoadedSettings settings)
     {
+        Automation = automation;
         Voice = voice;
         VoiceSettings = voiceSettings;
         Status = status;
@@ -43,6 +45,8 @@ public sealed partial class MainViewModel : ObservableObject
     public VoiceViewModel Voice { get; }
 
     public VoiceSettingsViewModel VoiceSettings { get; }
+
+    public AutomationViewModel Automation { get; }
 
     [RelayCommand]
     private async Task InitializeAsync()

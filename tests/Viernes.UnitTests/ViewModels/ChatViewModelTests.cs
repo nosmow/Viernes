@@ -92,5 +92,6 @@ public sealed class ChatViewModelTests
                 new SpeechResponder(synthesizer ?? new FakeSynthesizer(), playback ?? new FakePlayback(), new VoiceOptions()),
                 status,
                 NullLogger<ReplySpeaker>.Instance),
+            new ConfirmationViewModel(new InlineUiDispatcher()),
             NullLogger<ChatViewModel>.Instance);
 }

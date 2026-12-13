@@ -39,10 +39,17 @@ public sealed class UtteranceSegmenterTests
     public void Feed_EndlessSpeech_IsCutAtMaximumLength()
     {
         var segmenter = new UtteranceSegmenter(Options);
+        segmenter.Feed(FakeAudioCapture.Tone(1_000, 0f));
+        var utterances = new List<float[]>();
 
-        var utterances = segmenter.Feed(FakeAudioCapture.Tone(3_500, 0.2f));
+        // Speech has short pauses (shorter than the end silence), which keep the noise floor at the room's level.
+        for (var word = 0; word < 12; word++)
+        {
+            utterances.AddRange(segmenter.Feed(FakeAudioCapture.Tone(240, 0.2f)));
+            utterances.AddRange(segmenter.Feed(FakeAudioCapture.Tone(60, 0f)));
+        }
 
-        var utterance = Assert.Single(utterances);
+        var utterance = utterances[0];
         Assert.Equal(3 * AudioFormat.CaptureSampleRate, utterance.Length);
     }
 
@@ -60,6 +67,24 @@ public sealed class UtteranceSegmenterTests
         Assert.True(detector.Threshold > 0.02);
         Assert.False(detector.IsSpeech(FakeAudioCapture.Tone(30, 0.02f)));
         Assert.True(detector.IsSpeech(FakeAudioCapture.Tone(30, 0.2f)));
+    }
+
+    [Fact]
+    public void Feed_LoudSteadyNoiseFromTheStart_StillCutsTheUtterance()
+    {
+        // Noise louder than MinSpeechLevel used to be taken for endless speech, so no phrase was ever completed.
+        var segmenter = new UtteranceSegmenter(new VoiceOptions());
+        var random = new Random(7);
+        float[] Noisy(float[] samples) => [.. samples.Select(sample => sample + 0.02f * MathF.Sqrt(3f) * ((float)random.NextDouble() * 2f - 1f))];
+
+        var utterances = new List<float[]>();
+        utterances.AddRange(segmenter.Feed(Noisy(FakeAudioCapture.Tone(3000, 0f))));
+        utterances.AddRange(segmenter.Feed(Noisy(FakeAudioCapture.Tone(1000, 0.2f))));
+        utterances.AddRange(segmenter.Feed(Noisy(FakeAudioCapture.Tone(1500, 0f))));
+
+        var utterance = Assert.Single(utterances);
+        Assert.InRange(utterance.Length, AudioFormat.CaptureSampleRate, 3 * AudioFormat.CaptureSampleRate);
+        Assert.False(segmenter.IsInUtterance);
     }
 
     [Fact]

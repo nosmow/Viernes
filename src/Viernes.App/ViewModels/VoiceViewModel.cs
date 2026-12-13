@@ -19,17 +19,20 @@ public sealed partial class VoiceViewModel : ObservableObject, IDisposable
     private readonly ISpeechRecognizer recognizer;
     private readonly ISpeechSynthesizer synthesizer;
     private readonly ChatViewModel chat;
+    private readonly VoiceAnswerRouter answers;
     private readonly AssistantStatusViewModel status;
     private readonly IUiDispatcher dispatcher;
     private readonly ILogger<VoiceViewModel> logger;
     private static readonly TimeSpan RestartPollInterval = TimeSpan.FromMilliseconds(20);
     private CancellationTokenSource? listening;
+    private bool restarting;
 
     public VoiceViewModel(
         VoiceListener listener,
         ISpeechRecognizer recognizer,
         ISpeechSynthesizer synthesizer,
         ChatViewModel chat,
+        VoiceAnswerRouter answers,
         AssistantStatusViewModel status,
         IUiDispatcher dispatcher,
         ILogger<VoiceViewModel> logger)
@@ -38,6 +41,7 @@ public sealed partial class VoiceViewModel : ObservableObject, IDisposable
         this.recognizer = recognizer;
         this.synthesizer = synthesizer;
         this.chat = chat;
+        this.answers = answers;
         this.status = status;
         this.dispatcher = dispatcher;
         this.logger = logger;
@@ -96,6 +100,7 @@ public sealed partial class VoiceViewModel : ObservableObject, IDisposable
             return;
         }
 
+        restarting = true;
         await session.CancelAsync();
 
         // The listener reports that it stopped through the dispatcher, which keeps running during this wait.
@@ -104,6 +109,7 @@ public sealed partial class VoiceViewModel : ObservableObject, IDisposable
             await Task.Delay(RestartPollInterval);
         }
 
+        restarting = false;
         await ToggleListeningCommand.ExecuteAsync(null);
     }
 
@@ -131,6 +137,13 @@ public sealed partial class VoiceViewModel : ObservableObject, IDisposable
                 listening = null;
                 session.Dispose();
                 SetListening(false);
+
+                // With the microphone off the model only takes memory (about 1 GB of RAM and 600 MB of GPU);
+                // a microphone change keeps it, because listening starts again at once.
+                if (!restarting)
+                {
+                    _ = recognizer.ReleaseAsync();
+                }
             });
         }
     }
@@ -139,6 +152,12 @@ public sealed partial class VoiceViewModel : ObservableObject, IDisposable
     {
         // Pause at once on the listening thread; the chat resumes listening when the reply ends.
         listener.IsPaused = true;
+
+        if (answers.TryAnswer(command))
+        {
+            return;
+        }
+
         dispatcher.Post(() =>
         {
             if (!chat.SubmitVoiceCommand(command))

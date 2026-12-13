@@ -17,6 +17,7 @@ public sealed class VoiceListener
     private readonly TimeProvider timeProvider;
     private DateTimeOffset? awaitingCommandUntil;
     private volatile bool isPaused;
+    private volatile bool commandWindowRequested;
 
     public VoiceListener(
         IAudioCapture capture,
@@ -52,6 +53,12 @@ public sealed class VoiceListener
         set => isPaused = value;
     }
 
+    /// <summary>
+    /// Takes the next utterance as a command without the wake word, as if the wake word had just been said.
+    /// Used to hear the answer to a question the assistant asked. Safe to call from any thread.
+    /// </summary>
+    public void OpenCommandWindow() => commandWindowRequested = true;
+
     /// <summary>Listens until cancelled.</summary>
     /// <exception cref="VoiceException">The microphone or the recognizer failed.</exception>
     public async Task RunAsync(CancellationToken cancellationToken)
@@ -65,6 +72,12 @@ public sealed class VoiceListener
                 segmenter.Reset();
                 SetAwaiting(null);
                 continue;
+            }
+
+            if (commandWindowRequested)
+            {
+                commandWindowRequested = false;
+                SetAwaiting(timeProvider.GetUtcNow().AddSeconds(options.CommandTimeoutSeconds));
             }
 
             ExpireCommandWindow();

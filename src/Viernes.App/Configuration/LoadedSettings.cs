@@ -1,4 +1,5 @@
 using Viernes.Application.Assistant;
+using Viernes.Application.Automation;
 using Viernes.Application.Conversation;
 using Viernes.Application.Voice;
 using Viernes.Infrastructure.AI.Ollama;
@@ -17,6 +18,7 @@ public sealed record LoadedSettings(
     VoiceOptions Voice,
     WhisperOptions Whisper,
     PiperOptions Piper,
+    AutomationOptions Automation,
     IReadOnlyList<string> Problems)
 {
     public bool HasProblems => Problems.Count > 0;

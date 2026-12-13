@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
+    <!-- Required by the code generated for [LibraryImport] (system information interop). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

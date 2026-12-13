@@ -1,0 +1,63 @@
+using System.Text.Json;
+using Viernes.Application.Automation;
+using Viernes.Application.Tools;
+using Viernes.Core.Abstractions;
+using Viernes.Core.Tools;
+
+namespace Viernes.UnitTests.TestDoubles;
+
+/// <summary>
+/// Every automation tool wired to fakes, plus helpers to build tool calls.
+/// </summary>
+internal sealed class ToolTestKit
+{
+    public ToolTestKit(AutomationOptions? options = null)
+    {
+        Options = options ?? new AutomationOptions();
+        Catalog = new ApplicationCatalog(Options);
+        Tools =
+        [
+            new OpenApplicationTool(Catalog, Launcher),
+            new CloseApplicationTool(Catalog, Launcher),
+            new SearchWebTool(Browser),
+            new SearchYouTubeTool(Browser, VideoFinder),
+            new OpenUrlTool(Browser),
+            new SetVolumeTool(Volume),
+            new ChangeVolumeTool(Volume),
+            new GetVolumeTool(Volume),
+            new MuteVolumeTool(Volume),
+            new GetWifiStatusTool(Network),
+            new SetWifiTool(Network),
+            new GetSystemInfoTool(SystemInformation),
+        ];
+        Executor = new ToolCallExecutor(new ToolRegistry(Tools, Options), Confirmation, Options, TimeProvider.System);
+    }
+
+    public AutomationOptions Options { get; }
+
+    public ApplicationCatalog Catalog { get; }
+
+    public FakeApplicationLauncher Launcher { get; } = new();
+
+    public FakeWebBrowser Browser { get; } = new();
+
+    public FakeVideoFinder VideoFinder { get; } = new();
+
+    public FakeVolumeControl Volume { get; } = new();
+
+    public FakeNetworkStatus Network { get; } = new();
+
+    public FakeSystemInformation SystemInformation { get; } = new();
+
+    public ScriptedConfirmationPrompt Confirmation { get; } = new();
+
+    public IReadOnlyList<IAssistantTool> Tools { get; }
+
+    public ToolCallExecutor Executor { get; }
+
+    public static ToolCall Call(string name, object? arguments = null) =>
+        new(name, JsonSerializer.SerializeToElement(arguments ?? new { }));
+
+    public Task<ToolOutcome> RunAsync(string name, object? arguments = null) =>
+        Executor.ExecuteAsync(Call(name, arguments), TestContext.Current.CancellationToken);
+}

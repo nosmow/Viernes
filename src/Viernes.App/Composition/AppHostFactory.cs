@@ -36,6 +36,7 @@ internal static class AppHostFactory
         AddSettings(builder.Services, paths, settings);
         AddLanguageModel(builder.Services, settings.Ollama);
         AddVoice(builder.Services, paths, settings);
+        AutomationSetup.AddAutomation(builder.Services, settings.Automation);
         AddPresentation(builder.Services);
         return builder.Build();
     }
@@ -87,6 +88,7 @@ internal static class AppHostFactory
         services.AddSingleton<ChatViewModel>();
         services.AddSingleton<VoiceViewModel>();
         services.AddSingleton<VoiceSettingsViewModel>();
+        services.AddSingleton<VoiceAnswerRouter>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<SystemStatusViewModel>();
         services.AddSingleton<MainViewModel>();

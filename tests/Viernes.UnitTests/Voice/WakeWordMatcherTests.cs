@@ -37,6 +37,7 @@ public sealed class WakeWordMatcherTests
     [InlineData("")]
     [InlineData("El viernes vamos al cine")]
     [InlineData("Nos vemos el próximo viernes")]
+    [InlineData("¿Vienes conmigo a la reunión de las tres?")]
     [InlineData("Gracias por ver el video")]
     [InlineData("Viejos tiempos")]
     [InlineData("Invierno")]

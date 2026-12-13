@@ -33,11 +33,10 @@ public sealed class VoiceSettingsViewModelTests : IDisposable
         viewModel.RefreshDevicesCommand.Execute(null);
 
         viewModel.SelectedMicrophone = viewModel.Microphones[1];
-        await WaitForFileAsync();
 
         Assert.Equal("mic-1", listener.InputDeviceId);
         Assert.Single(changes);
-        Assert.Contains("mic-1", await File.ReadAllTextAsync(folder.File("settings.json"), TestContext.Current.CancellationToken));
+        Assert.True(await WaitForSavedAsync("mic-1"), "The choice was not saved in time.");
     }
 
     [Fact]
@@ -74,12 +73,28 @@ public sealed class VoiceSettingsViewModelTests : IDisposable
         return viewModel;
     }
 
-    private async Task WaitForFileAsync()
+    // Saving runs in the background and the file may be read mid-write; retry until it holds the value.
+    private async Task<bool> WaitForSavedAsync(string expected)
     {
-        for (var attempt = 0; attempt < 200 && !File.Exists(folder.File("settings.json")); attempt++)
+        for (var attempt = 0; attempt < 300; attempt++)
         {
+            try
+            {
+                if (File.Exists(folder.File("settings.json"))
+                    && (await File.ReadAllTextAsync(folder.File("settings.json"), TestContext.Current.CancellationToken)).Contains(expected, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+            catch (IOException)
+            {
+                // Still being written.
+            }
+
             await Task.Delay(10, TestContext.Current.CancellationToken);
         }
+
+        return false;
     }
 
     private sealed class MutedCapture : Core.Abstractions.IAudioCapture

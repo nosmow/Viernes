@@ -36,13 +36,12 @@ WPF Fluent dark theme (`PresentationFramework.Fluent`) ships with the .NET Deskt
 | Ollama | 0.40.22 (installed by the user, Phase 2) | ollama.com / github.com/ollama/ollama | MIT | No, installed by the user |
 | qwen3:4b-instruct (primary, Q4_K_M, 2.5 GB) | tag `qwen3:4b-instruct` | Ollama library | Apache-2.0 (checked with `ollama show --license`) | No |
 | qwen3:1.7b (fallback, Q4_K_M, 1.4 GB) | tag `qwen3:1.7b` | Ollama library | Apache-2.0 (checked with `ollama show --license`) | No |
-| Whisper `ggml-large-v3-turbo-q5_0.bin` (default, 574 MB) | SHA-256 `394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2` | huggingface.co/ggerganov/whisper.cpp | MIT (OpenAI weights) | No, downloaded to `%LOCALAPPDATA%\Viernes\models\whisper` |
-| Whisper `ggml-small.bin` (488 MB) | SHA-256 `1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b` | same | MIT | No (benchmark) |
-| Whisper `ggml-base.bin` (148 MB) | SHA-256 `60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe` | same | MIT | No (benchmark) |
+| Whisper `ggml-large-v3-turbo-q5_0.bin` (optional, more accurate, 574 MB) | SHA-256 `394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2` | huggingface.co/ggerganov/whisper.cpp | MIT (OpenAI weights) | No, downloaded to `%LOCALAPPDATA%\Viernes\models\whisper` |
+| Whisper `ggml-small.bin` (default, 488 MB) | SHA-256 `1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b` | same | MIT | No, downloaded to `%LOCALAPPDATA%\Viernes\models\whisper` |
 | Silero VAD `ggml-silero-v6.2.0.bin` (0.9 MB) | SHA-256 `2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987` | huggingface.co/ggml-org/whisper-vad | MIT (Silero VAD) | No |
 | Piper `piper_windows_amd64.zip` | release `2023.11.14-2`, SHA-256 `f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea` (computed, not published) | github.com/rhasspy/piper (archived 2025-10) | MIT (Piper) + bundled espeak-ng GPL-3.0 and onnxruntime MIT | No, separate download; run as an external process, never linked |
 | Voice `es_MX-claude-high` (63 MB, 22 050 Hz) | SHA-256 `3ef40a71ea63852cd8ab7e6fa7d2ecdcfa67a0b47c9c48e3f10e02ee02083ea0` | huggingface.co/rhasspy/piper-voices | Repo MIT; MODEL_CARD dataset license Apache-2.0 | No |
-| Voice `es_MX-ald-medium` (63 MB) | SHA-256 `6ca4b9bc22b3fa19792c212822186fa0f34cb73c1bdced6be83e4038aa946e10` | same | Repo MIT; dataset Unlicense | No. **Not usable** with Piper 2023 (config from Piper 1.5: multi-codepoint phonemes); kept only for a future engine |
+| Voice `es_MX-ald-medium` (63 MB) | SHA-256 `6ca4b9bc22b3fa19792c212822186fa0f34cb73c1bdced6be83e4038aa946e10` | same | Repo MIT; dataset Unlicense | No. **Not usable** with Piper 2023 (config from Piper 1.5: multi-codepoint phonemes); evaluated and deleted |
 
 Hashes of Hugging Face files match the published LFS SHA-256 (`X-Linked-ETag`). Microsoft Defender scan of the Piper binaries is recommended before first use.
 

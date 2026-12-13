@@ -1,0 +1,40 @@
+<UserControl x:Class="Viernes.App.Views.AutomationPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="4,16,4,4">
+            <TextBlock Text="APLICACIONES PERMITIDAS" Style="{StaticResource SectionTitleStyle}" />
+            <ItemsControl ItemsSource="{Binding Applications}" AutomationProperties.Name="Aplicaciones permitidas">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,0,0,8" Padding="10,8" CornerRadius="8" Background="{StaticResource SurfaceRaisedBrush}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Permissions}" Style="{StaticResource CaptionStyle}" />
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding Aliases, StringFormat=También: {0}}" Style="{StaticResource CaptionStyle}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
+                       Text="Para añadir o quitar aplicaciones edita la sección Automation de settings.json en %LOCALAPPDATA%\Viernes y reinicia VIERNES." />
+
+            <Separator Margin="0,20" />
+
+            <TextBlock Text="ACCIONES ACTIVAS" Style="{StaticResource SectionTitleStyle}" />
+            <ItemsControl ItemsSource="{Binding EnabledTools}" AutomationProperties.Name="Acciones activas">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" FontFamily="Consolas" Margin="0,2" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Text="Cerrar aplicaciones y apagar el Wi-Fi siempre piden confirmación. Desactiva acciones con DisabledTools." />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

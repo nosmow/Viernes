@@ -20,6 +20,7 @@ public sealed partial class ChatViewModel : ObservableObject
     private readonly IUiDispatcher dispatcher;
     private readonly TimeProvider timeProvider;
     private readonly ReplySpeaker replySpeaker;
+    private readonly ConfirmationViewModel confirmation;
     private readonly ILogger<ChatViewModel> logger;
     private string? pendingVoiceCommand;
 
@@ -29,9 +30,11 @@ public sealed partial class ChatViewModel : ObservableObject
         IUiDispatcher dispatcher,
         TimeProvider timeProvider,
         ReplySpeaker replySpeaker,
+        ConfirmationViewModel confirmation,
         ILogger<ChatViewModel> logger)
     {
         this.replySpeaker = replySpeaker;
+        this.confirmation = confirmation;
         this.conversation = conversation;
         this.status = status;
         this.dispatcher = dispatcher;
@@ -48,6 +51,8 @@ public sealed partial class ChatViewModel : ObservableObject
     }
 
     public ObservableCollection<ChatMessageViewModel> Messages { get; } = [];
+
+    public ConfirmationViewModel Confirmation => confirmation;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SendCommand))]
@@ -78,7 +83,8 @@ public sealed partial class ChatViewModel : ObservableObject
         var voiceCommand = pendingVoiceCommand;
         pendingVoiceCommand = null;
         var text = voiceCommand ?? InputText.Trim();
-        var speech = voiceCommand is null ? null : replySpeaker.TryStart(cancellationToken);
+        var speech = voiceCommand is null ? null : VoiceTurnSpeech.TryStart(replySpeaker, cancellationToken);
+        confirmation.SpeakQuestionAsync = speech is null ? null : speech.SpeakAndWaitAsync;
 
         // Typed text is consumed; a voice command leaves whatever the user was typing untouched.
         if (voiceCommand is null)
@@ -109,7 +115,7 @@ public sealed partial class ChatViewModel : ObservableObject
             if (speech is not null)
             {
                 status.State = AssistantState.Responding;
-                reply.Note = await replySpeaker.FinishAsync(speech);
+                reply.Note = await speech.FinishAsync();
             }
 
             status.SetIdle();
@@ -129,6 +135,7 @@ public sealed partial class ChatViewModel : ObservableObject
         finally
         {
             reply.IsStreaming = false;
+            confirmation.SpeakQuestionAsync = null;
 
             if (speech is not null)
             {

@@ -20,6 +20,8 @@ internal sealed record OllamaModelOptions(int NumCtx, double Temperature, int? N
 internal sealed record OllamaMessage(string Role, string Content)
 {
     public IReadOnlyList<OllamaToolCall>? ToolCalls { get; init; }
+
+    public string? ToolName { get; init; }
 }
 
 internal sealed record OllamaTool(string Type, OllamaFunctionDefinition Function);
