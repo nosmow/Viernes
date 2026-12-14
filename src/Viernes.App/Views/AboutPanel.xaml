@@ -7,7 +7,7 @@
             <StackPanel Orientation="Horizontal">
                 <Image Source="/Assets/viernes-logo.png" Width="48" Height="48" Margin="0,0,12,0"
                        RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Logo de VIERNES" />
-                <TextBlock Text="{Binding Version, StringFormat=VIERNES {0}}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Version, StringFormat=VIERNES {0}}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
             </StackPanel>
             <WrapPanel Margin="0,12,0,0">
                 <Button Content="Buscar actualizaciones" Margin="0,0,8,8" Command="{Binding CheckForUpdatesCommand}" />

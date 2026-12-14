@@ -5,9 +5,9 @@ using Viernes.Core.Abstractions;
 namespace Viernes.Infrastructure.AI.Ollama;
 
 /// <summary>
-/// Starts Ollama from its standard installation folder: the tray application when present (same as opening it from
-/// the Start menu), otherwise "ollama serve" without a console window. VIERNES does not stop it on exit, because the
-/// user or other programs may be using it.
+/// Starts only the Ollama server ("ollama serve", no console window) from its standard installation folder, never
+/// Ollama's desktop/tray application. VIERNES does not stop it on exit, because the user or other programs may be
+/// using it.
 /// </summary>
 public sealed class OllamaServerLauncher : IModelServerLauncher
 {
@@ -26,20 +26,18 @@ public sealed class OllamaServerLauncher : IModelServerLauncher
 
     public bool TryStart()
     {
-        var tray = Path.Combine(folder, OllamaInstallation.TrayExecutable);
         var server = Path.Combine(folder, OllamaInstallation.ServerExecutable);
-
-        var startInfo = File.Exists(tray) ? new ProcessStartInfo(tray)
-            : File.Exists(server) ? new ProcessStartInfo(server, "serve") { CreateNoWindow = true }
-            : null;
-
-        if (startInfo is null)
+        if (!File.Exists(server))
         {
             return false;
         }
 
-        startInfo.UseShellExecute = false;
-        startInfo.WorkingDirectory = folder;
+        var startInfo = new ProcessStartInfo(server, "serve")
+        {
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            WorkingDirectory = folder,
+        };
 
         try
         {

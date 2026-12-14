@@ -26,10 +26,10 @@
             <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
                        Text="Mientras está cargado ocupa memoria (unos 3 GB) pero responde al instante. Al cerrar VIERNES se libera." />
 
-            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                <Button Content="Guardar y aplicar" Command="{Binding SaveCommand}" />
-                <Button Content="Descartar cambios" Margin="8,0,0,0" Command="{Binding RevertCommand}" />
-            </StackPanel>
+            <WrapPanel Margin="0,16,0,0">
+                <Button Content="Guardar y aplicar" Margin="0,0,8,8" Command="{Binding SaveCommand}" />
+                <Button Content="Descartar cambios" Margin="0,0,8,8" Command="{Binding RevertCommand}" />
+            </WrapPanel>
             <TextBlock Margin="0,8,0,0" Text="{Binding StatusMessage}" Style="{StaticResource CaptionStyle}"
                        AutomationProperties.LiveSetting="Polite" />
 

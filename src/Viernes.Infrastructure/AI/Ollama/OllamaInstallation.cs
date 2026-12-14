@@ -8,9 +8,6 @@ internal static class OllamaInstallation
 {
     public const string ServerExecutable = "ollama.exe";
 
-    /// <summary>Tray application: starts the server and shows Ollama's icon, as the Start menu shortcut does.</summary>
-    public const string TrayExecutable = "ollama app.exe";
-
     public static string Folder { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "Programs",

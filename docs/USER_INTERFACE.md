@@ -3,19 +3,19 @@
 WPF + MVVM (CommunityToolkit.Mvvm), Fluent dark theme plus the VIERNES palette (`src/Viernes.App/Resources/Theme.xaml`).
 
 ## Layout
-- **Left**: brand, animated status orb (`Controls/StatusOrb`), state label, active model, microphone switch (off by default; highlighted while listening; "Te escucho…" after the wake word alone). See `docs/VOICE.md`.
-- **Center**: conversation history with streamed answers, keyboard input (Enter sends, Esc cancels), "Nueva conversación".
-- **Right**: tabs *Estado* (requirements, model and voice readiness), *Ajustes* (model, temperature, language, wake words) and *Voz* (microphone, speaker, voice test, privacy notes).
+- **Left**: brand, animated pixel-matrix face from the logo (`Controls/AssistantFace`: random blinks, mouth moves while responding, sparkles twinkle while thinking, turns amber while the microphone picks up speech, always smiling), all in a console style (monospaced font, `> estado` with a blinking cursor, `[modelo]`): state label, active model, microphone switch `[ MIC OFF ]`/`[ MIC ON ]` (off by default; while listening it and the state text take the face color; "> te escucho…" after the wake word alone). See `docs/VOICE.md`.
+- **Right (collapsible)**: conversation history with streamed answers, keyboard input (Enter sends, Esc cancels), "Nueva conversación". Hidden at start; `[ chat ]` at the top right shows it (two thirds of the width, keyboard goes to the message box) or hides it (the face takes the whole window). The window starts at 560×680 (minimum 420×600); opening the chat widens a narrower window to 1100 around its center (inside the work area on the main screen), and hiding it shrinks back unless the user resized it meanwhile. It opens by itself when a yes/no confirmation is pending, so the question is never hidden.
+- **Top right**: `[ chat ]` (above) and `[ ajustes ]`, which opens the settings overlay (`Views/SettingsOverlay`) inside the window, over a dimmed backdrop: sections on the left — *Estado* (requirements, model and voice readiness), *Ajustes* (model, temperature, language, wake words), *Voz* (microphone, speaker, voice test, privacy notes), *Acciones* and *Acerca de*. Below 760 px of width it turns compact (sections in a wrapping row on top, small margins), and every section scrolls and wraps its buttons, so nothing is cut in a small window. Closes with `[ x ]`, Esc or a click on the backdrop; focus moves into it on open, Tab stays inside, and focus returns to the button on close.
 - **Top banner**: errors and configuration problems, dismissible.
 
-## Orb states
+## Face states
 | State | Color | Animation |
 |---|---|---|
-| Idle | cyan | slow breathing |
-| Listening | cyan | breathing + expanding rings |
-| Thinking | violet | breathing + orbiting arc |
-| Responding | teal | breathing + expanding rings |
-| Error | red | breathing |
+| Idle | cyan | glow breathing, random blinks |
+| Listening | cyan (amber while it hears speech) | glow breathing, random blinks |
+| Thinking | violet | blinks + twinkling sparkles |
+| Responding | teal | blinks + moving mouth |
+| Error | red | glow breathing, random blinks |
 
 Repeating animations are skipped when Windows "show animations" is off (`SystemParameters.ClientAreaAnimation`).
 

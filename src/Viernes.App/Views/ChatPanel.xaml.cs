@@ -9,4 +9,7 @@ public partial class ChatPanel
     {
         InitializeComponent();
     }
+
+    /// <summary>Puts the keyboard in the message box.</summary>
+    public void FocusInput() => InputBox.Focus();
 }

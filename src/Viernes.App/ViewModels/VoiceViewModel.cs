@@ -48,6 +48,7 @@ public sealed partial class VoiceViewModel : ObservableObject, IDisposable
         listener.CommandRecognized += OnCommandRecognized;
         listener.AwaitingCommandChanged += (_, awaiting) => dispatcher.Post(() => IsAwaitingCommand = awaiting);
         listener.UtteranceHeard += (_, heard) => LogUtterance(heard);
+        listener.HearingVoiceChanged += (_, hearing) => dispatcher.Post(() => status.IsHearingVoice = hearing && IsListening);
         chat.SendCommand.PropertyChanged += OnChatCommandChanged;
     }
 
@@ -134,13 +135,13 @@ public sealed partial class VoiceViewModel : ObservableObject, IDisposable
             // Disposed on the UI thread, where the switch may still be cancelling it.
             dispatcher.Post(() =>
             {
+                // With the microphone off the model only takes memory (about 1 GB of RAM and 600 MB of GPU); a microphone
+                // change keeps it. Read before clearing the session, because that is what lets the restart go on.
+                var releaseModel = !restarting;
                 listening = null;
                 session.Dispose();
                 SetListening(false);
-
-                // With the microphone off the model only takes memory (about 1 GB of RAM and 600 MB of GPU);
-                // a microphone change keeps it, because listening starts again at once.
-                if (!restarting)
+                if (releaseModel)
                 {
                     _ = recognizer.ReleaseAsync();
                 }

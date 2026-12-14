@@ -6,7 +6,7 @@ using Viernes.Core.Assistant;
 namespace Viernes.App.ViewModels;
 
 /// <summary>
-/// Shared assistant state (drives the orb) and the error banner shown at the top of the window.
+/// Shared assistant state (drives the face) and the error banner shown at the top of the window.
 /// </summary>
 public sealed partial class AssistantStatusViewModel : ObservableObject
 {
@@ -23,11 +23,15 @@ public sealed partial class AssistantStatusViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsListeningEnabled { get; set; }
 
+    /// <summary>True while the microphone is picking up speech; the face changes color then.</summary>
+    [ObservableProperty]
+    public partial bool IsHearingVoice { get; set; }
+
     public string StateLabel => UserMessages.StateLabel(State);
 
     public bool HasError => ErrorMessage is not null;
 
-    /// <summary>Shows <paramref name="message"/> in the banner; a failed operation also turns the orb red.</summary>
+    /// <summary>Shows <paramref name="message"/> in the banner; a failed operation also turns the face red.</summary>
     public void ShowError(string message, bool operationFailed)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(message);

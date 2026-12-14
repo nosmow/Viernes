@@ -1,0 +1,21 @@
+<UserControl x:Class="Viernes.App.Controls.AssistantFace"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="200" Height="200" IsHitTestVisible="False">
+    <UserControl.Resources>
+        <SineEase x:Key="Smooth" EasingMode="EaseInOut" />
+
+        <!-- Slow "breathing" of the pixel glow: the face is alive even when idle. -->
+        <Storyboard x:Key="BreatheStoryboard" RepeatBehavior="Forever" AutoReverse="True">
+            <DoubleAnimation Storyboard.TargetName="PixelGlow" Storyboard.TargetProperty="Opacity"
+                             From="0.55" To="1" Duration="0:0:2.4" EasingFunction="{StaticResource Smooth}" />
+        </Storyboard>
+    </UserControl.Resources>
+
+    <!-- No panel: the face sits on the window background and only lit pixels (built in code) show. -->
+    <Canvas x:Name="Matrix" Width="160" Height="130">
+        <Canvas.Effect>
+            <DropShadowEffect x:Name="PixelGlow" ShadowDepth="0" BlurRadius="10" Opacity="0.8" Color="#FF22D3EE" />
+        </Canvas.Effect>
+    </Canvas>
+</UserControl>

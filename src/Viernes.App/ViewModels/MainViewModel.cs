@@ -39,6 +39,15 @@ public sealed partial class MainViewModel : ObservableObject
         this.settings = settings;
         Settings.PreferencesApplied += (_, _) => SystemStatus.RefreshCommand.Execute(null);
         VoiceSettings.MicrophoneChanged += async (_, _) => await Voice.RestartIfListeningAsync();
+
+        // A pending yes/no question must be seen, so a hidden chat opens for it.
+        Chat.Confirmation.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ConfirmationViewModel.IsPending) && Chat.Confirmation.IsPending)
+            {
+                IsChatOpen = true;
+            }
+        };
     }
 
     public AssistantStatusViewModel Status { get; }
@@ -60,6 +69,23 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>True while VIERNES waits for Ollama, which it just started, to answer.</summary>
     [ObservableProperty]
     public partial bool IsStartingModelServer { get; set; }
+
+    /// <summary>True while the settings overlay (status, settings, voice, actions, about) covers the window.</summary>
+    [ObservableProperty]
+    public partial bool IsSettingsOpen { get; set; }
+
+    /// <summary>True while the conversation is shown beside the face; hidden, the face has the window to itself.</summary>
+    [ObservableProperty]
+    public partial bool IsChatOpen { get; set; }
+
+    [RelayCommand]
+    private void ToggleChat() => IsChatOpen = !IsChatOpen;
+
+    [RelayCommand]
+    private void OpenSettings() => IsSettingsOpen = true;
+
+    [RelayCommand]
+    private void CloseSettings() => IsSettingsOpen = false;
 
     /// <summary>Raised at the first start (setup not completed yet) so the window can show the setup dialog.</summary>
     public event EventHandler? FirstRunSetupRequested;

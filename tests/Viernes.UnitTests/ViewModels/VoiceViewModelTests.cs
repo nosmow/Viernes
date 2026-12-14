@@ -33,7 +33,9 @@ public sealed class VoiceViewModelTests
         var (voice, chat) = Create(capture, new ScriptedSpeechRecognizer("Viernes, ¿cómo estás?"), "Muy bien, gracias.");
 
         await voice.ToggleListeningCommand.ExecuteAsync(null);
-        await WaitForAsync(() => chat.Messages.Count == 2 && !chat.SendCommand.IsRunning);
+        // The turn runs on the listening thread and the send command reports IsRunning late, so the end of the turn
+        // is detected by its effects: the reply was played and the face went back to listening.
+        await WaitForAsync(() => playback.Played.Count > 0 && status.State == AssistantState.Listening);
 
         Assert.True(voice.IsListening);
         Assert.Equal("¿cómo estás?", chat.Messages[0].Text);

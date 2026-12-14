@@ -13,7 +13,7 @@ creator approves the final result (master prompt §14).
 | Portable | `Viernes.Assistant-win-Portable.zip`: unzip and run, same data folder |
 | Updates | manual only: *Acerca de → Buscar actualizaciones* reads the GitHub releases of `Updates:RepositoryUrl` (default https://github.com/nosmow/Viernes); download, confirmation, restart. Settings and models are kept |
 | Uninstall | Windows *Aplicaciones instaladas* → VIERNES. Removes the program; keeps `%LOCALAPPDATA%\Viernes` (settings, logs, voice files). *Acerca de → Borrar mis datos y cerrar* deletes them (only known entries) after the app closes |
-| Ollama | not bundled or installed by VIERNES; the setup window links to ollama.com/download and asks Ollama to pull the model. If Ollama is installed but closed, VIERNES starts it at launch (`Ollama:StartAutomatically`, default true): `ollama app.exe` from `%LOCALAPPDATA%\Programs\Ollama` only (never from PATH), waits up to 30 s, and never stops it on exit |
+| Ollama | not bundled or installed by VIERNES; the setup window links to ollama.com/download and asks Ollama to pull the model. If Ollama is installed but closed, VIERNES starts it at launch (`Ollama:StartAutomatically`, default true): only the server (`ollama.exe serve`, hidden, never the Ollama desktop/tray app) from `%LOCALAPPDATA%\Programs\Ollama` only (never from PATH), waits up to 30 s, and never stops it on exit |
 
 Alternatives considered: Inno Setup 7 (no built-in updates, admin by default, commercial-use purchase request) and MSIX
 (needs a trusted signing certificate; virtualizes AppData, which breaks Piper and shared data paths).

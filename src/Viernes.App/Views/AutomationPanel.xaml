@@ -11,7 +11,7 @@
                             <StackPanel>
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Right" Text="{Binding Permissions}" Style="{StaticResource CaptionStyle}" />
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,8,0" />
                                 </DockPanel>
                                 <TextBlock Text="{Binding Aliases, StringFormat=También: {0}}" Style="{StaticResource CaptionStyle}"
                                            TextWrapping="Wrap" />
@@ -29,7 +29,7 @@
             <ItemsControl ItemsSource="{Binding EnabledTools}" AutomationProperties.Name="Acciones activas">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <TextBlock Text="{Binding}" FontFamily="Consolas" Margin="0,2" />
+                        <TextBlock Text="{Binding}" FontFamily="Consolas" Margin="0,2" TextWrapping="Wrap" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

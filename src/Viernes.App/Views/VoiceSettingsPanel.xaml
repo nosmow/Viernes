@@ -15,10 +15,10 @@
                       ItemTemplate="{StaticResource AudioDeviceTemplate}"
                       ItemContainerStyle="{StaticResource AudioDeviceItemStyle}" TextSearch.TextPath="Name" AutomationProperties.Name="Altavoz o auriculares" />
 
-            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                <Button Content="Actualizar lista" Command="{Binding RefreshDevicesCommand}" />
-                <Button Content="Probar voz" Margin="8,0,0,0" Command="{Binding TestVoiceCommand}" />
-            </StackPanel>
+            <WrapPanel Margin="0,16,0,0">
+                <Button Content="Actualizar lista" Margin="0,0,8,8" Command="{Binding RefreshDevicesCommand}" />
+                <Button Content="Probar voz" Margin="0,0,8,8" Command="{Binding TestVoiceCommand}" />
+            </WrapPanel>
             <TextBlock Margin="0,8,0,0" Text="{Binding StatusMessage}" Style="{StaticResource CaptionStyle}"
                        TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
 

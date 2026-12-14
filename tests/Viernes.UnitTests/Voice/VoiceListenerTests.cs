@@ -51,6 +51,18 @@ public sealed class VoiceListenerTests
     }
 
     [Fact]
+    public async Task RunAsync_Speech_ReportsHearingVoiceUntilItEnds()
+    {
+        var listener = Create(new FakeAudioCapture().Silence(300).Speech(800).Silence(800), new ScriptedSpeechRecognizer("Hola"));
+        var hearing = new List<bool>();
+        listener.HearingVoiceChanged += (_, value) => hearing.Add(value);
+
+        await listener.RunAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal([true, false], hearing);
+    }
+
+    [Fact]
     public async Task RunAsync_WhilePaused_DoesNotTranscribe()
     {
         var recognizer = new ScriptedSpeechRecognizer("Viernes, apaga todo");

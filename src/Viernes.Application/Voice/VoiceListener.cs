@@ -18,6 +18,7 @@ public sealed class VoiceListener
     private DateTimeOffset? awaitingCommandUntil;
     private volatile bool isPaused;
     private volatile bool commandWindowRequested;
+    private bool isHearingVoice;
 
     public VoiceListener(
         IAudioCapture capture,
@@ -46,6 +47,12 @@ public sealed class VoiceListener
 
     public event EventHandler<UtteranceHeard>? UtteranceHeard;
 
+    /// <summary>
+    /// Raised on the listening thread when the microphone starts picking up speech (true) and when that speech ends,
+    /// listening pauses or stops (false).
+    /// </summary>
+    public event EventHandler<bool>? HearingVoiceChanged;
+
     /// <summary>While paused (e.g. the assistant is speaking) audio is discarded, so its own voice is never transcribed.</summary>
     public bool IsPaused
     {
@@ -65,27 +72,47 @@ public sealed class VoiceListener
     {
         var segmenter = new UtteranceSegmenter(options);
 
-        await foreach (var samples in capture.CaptureAsync(InputDeviceId, cancellationToken).ConfigureAwait(false))
+        try
         {
-            if (isPaused)
+            await foreach (var samples in capture.CaptureAsync(InputDeviceId, cancellationToken).ConfigureAwait(false))
             {
-                segmenter.Reset();
-                SetAwaiting(null);
-                continue;
-            }
+                if (isPaused)
+                {
+                    segmenter.Reset();
+                    SetHearingVoice(false);
+                    SetAwaiting(null);
+                    continue;
+                }
 
-            if (commandWindowRequested)
-            {
-                commandWindowRequested = false;
-                SetAwaiting(timeProvider.GetUtcNow().AddSeconds(options.CommandTimeoutSeconds));
-            }
+                if (commandWindowRequested)
+                {
+                    commandWindowRequested = false;
+                    SetAwaiting(timeProvider.GetUtcNow().AddSeconds(options.CommandTimeoutSeconds));
+                }
 
-            ExpireCommandWindow();
+                ExpireCommandWindow();
 
-            foreach (var utterance in segmenter.Feed(samples))
-            {
-                await HandleUtteranceAsync(utterance, cancellationToken).ConfigureAwait(false);
+                var utterances = segmenter.Feed(samples);
+                SetHearingVoice(segmenter.IsInUtterance);
+
+                foreach (var utterance in utterances)
+                {
+                    await HandleUtteranceAsync(utterance, cancellationToken).ConfigureAwait(false);
+                }
             }
+        }
+        finally
+        {
+            SetHearingVoice(false);
+        }
+    }
+
+    private void SetHearingVoice(bool value)
+    {
+        if (isHearingVoice != value)
+        {
+            isHearingVoice = value;
+            HearingVoiceChanged?.Invoke(this, value);
         }
     }
 
