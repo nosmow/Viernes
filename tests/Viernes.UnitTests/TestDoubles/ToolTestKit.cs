@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Viernes.Application.Automation;
+using Viernes.Application.Routines;
 using Viernes.Application.Tools;
 using Viernes.Core.Abstractions;
 using Viernes.Core.Tools;
@@ -15,6 +16,8 @@ internal sealed class ToolTestKit
     {
         Options = options ?? new AutomationOptions();
         Catalog = new ApplicationCatalog(Options);
+        Recent = new RecentActions(Clock);
+        var book = new RoutineBook(RoutineStore);
         Tools =
         [
             new OpenApplicationTool(Catalog, Launcher),
@@ -33,8 +36,12 @@ internal sealed class ToolTestKit
             new GetWifiStatusTool(Network),
             new SetWifiTool(Network),
             new GetSystemInfoTool(SystemInformation),
+            new SaveRoutineTool(book, Recent),
+            new RunRoutineTool(book),
+            new ListRoutinesTool(book),
+            new DeleteRoutineTool(book),
         ];
-        Executor = new ToolCallExecutor(new ToolRegistry(Tools, Options), Confirmation, Options, TimeProvider.System);
+        Executor = new ToolCallExecutor(new ToolRegistry(Tools, Options), Confirmation, Options, TimeProvider.System, Recent);
     }
 
     public AutomationOptions Options { get; }
@@ -58,6 +65,12 @@ internal sealed class ToolTestKit
     public FakeNetworkStatus Network { get; } = new();
 
     public FakeSystemInformation SystemInformation { get; } = new();
+
+    public FakeRoutineStore RoutineStore { get; } = new();
+
+    public ManualTimeProvider Clock { get; } = new();
+
+    public RecentActions Recent { get; }
 
     public ScriptedConfirmationPrompt Confirmation { get; } = new();
 

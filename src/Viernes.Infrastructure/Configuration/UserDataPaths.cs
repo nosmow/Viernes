@@ -1,7 +1,7 @@
 namespace Viernes.Infrastructure.Configuration;
 
 /// <summary>
-/// Locations of per-user data (settings, logs, voice models), kept apart from the installation folder.
+/// Locations of per-user data (settings, routines, logs, voice models), kept apart from the installation folder.
 /// Defaults to %LOCALAPPDATA%\Viernes; the VIERNES_DATA_DIR environment variable overrides it.
 /// </summary>
 public sealed class UserDataPaths
@@ -10,6 +10,7 @@ public sealed class UserDataPaths
 
     private const string ApplicationFolderName = "Viernes";
     private const string SettingsFileName = "settings.json";
+    private const string RoutinesFileName = "routines.json";
     private const string LogsFolderName = "logs";
     private const string WhisperModelsFolder = @"models\whisper";
     private const string VoicesFolderName = "voices";
@@ -30,6 +31,8 @@ public sealed class UserDataPaths
     public string RootDirectory { get; }
 
     public string SettingsFile => Path.Combine(RootDirectory, SettingsFileName);
+
+    public string RoutinesFile => Path.Combine(RootDirectory, RoutinesFileName);
 
     public string LogsDirectory => Path.Combine(RootDirectory, LogsFolderName);
 

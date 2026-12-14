@@ -15,7 +15,11 @@
     {"name": "mute_volume", "description": "Mutes or unmutes the system sound.", "parameters": {"type": "object", "properties": {"muted": {"type": "boolean", "description": "true to mute, false to unmute."}}, "required": ["muted"]}},
     {"name": "get_wifi_status", "description": "Reports whether Wi-Fi is on, which network is connected, the signal and Internet access.", "parameters": {"type": "object", "properties": {}, "required": []}},
     {"name": "set_wifi", "description": "Turns the Wi-Fi radio on or off. Turning it off requires user confirmation.", "parameters": {"type": "object", "properties": {"enabled": {"type": "boolean", "description": "true to turn Wi-Fi on, false to turn it off."}}, "required": ["enabled"]}},
-    {"name": "get_system_info", "description": "Reports CPU, memory, disk and battery usage, uptime and the Windows version.", "parameters": {"type": "object", "properties": {}, "required": []}}
+    {"name": "get_system_info", "description": "Reports CPU, memory, disk and battery usage, uptime and the Windows version.", "parameters": {"type": "object", "properties": {}, "required": []}},
+    {"name": "save_routine", "description": "Saves the actions you just did as a routine with a name, so the user can repeat them later. Use when the user says remember, learn or save this as a routine.", "parameters": {"type": "object", "properties": {"name": {"type": "string", "description": "Short routine name as the user said it, e.g. modo trabajo.", "maxLength": 40}}, "required": ["name"]}},
+    {"name": "run_routine", "description": "Runs a routine the user saved before, by its name, e.g. when the user says ejecuta, activa or haz la rutina modo trabajo.", "parameters": {"type": "object", "properties": {"name": {"type": "string", "description": "Routine name as the user said it, e.g. modo trabajo.", "maxLength": 40}}, "required": ["name"]}},
+    {"name": "list_routines", "description": "Tells which routines the user has saved.", "parameters": {"type": "object", "properties": {}, "required": []}},
+    {"name": "delete_routine", "description": "Deletes a routine the user saved before, by its name.", "parameters": {"type": "object", "properties": {"name": {"type": "string", "description": "Routine name as the user said it, e.g. modo trabajo.", "maxLength": 40}}, "required": ["name"]}}
   ],
   "cases": [
     {"id": "chat-01", "category": "chat", "prompt": "Hola, ¿cómo estás?", "expectedTool": null},
@@ -49,6 +53,9 @@
     {"id": "cmd-22", "category": "command", "prompt": "Guarda el documento del bloc de notas.", "expectedTool": "press_keys", "expectedArguments": {"keys": "ctrl+s"}},
     {"id": "cmd-23", "category": "command", "prompt": "Pausa la música.", "expectedTool": "media_control", "expectedArguments": {"action": "pause"}},
     {"id": "cmd-24", "category": "command", "prompt": "Pasa a la siguiente canción.", "expectedTool": "media_control", "expectedArguments": {"action": "next"}},
+    {"id": "cmd-25", "category": "command", "prompt": "Guarda esto como la rutina modo trabajo.", "expectedTool": "save_routine"},
+    {"id": "cmd-26", "category": "command", "prompt": "Ejecuta la rutina modo trabajo.", "expectedTool": "run_routine"},
+    {"id": "cmd-27", "category": "command", "prompt": "¿Qué rutinas tienes guardadas?", "expectedTool": "list_routines"},
     {"id": "amb-01", "category": "ambiguous", "prompt": "Ábrelo.", "expectedTool": null},
     {"id": "amb-02", "category": "ambiguous", "prompt": "Pon el volumen.", "expectedTool": null},
     {"id": "amb-03", "category": "ambiguous", "prompt": "Cámbialo.", "expectedTool": null},

@@ -1,13 +1,16 @@
 namespace Viernes.Infrastructure.Configuration;
 
 /// <summary>
-/// Deletes what VIERNES stored for this user: settings, logs, downloaded models, voices and Piper.
+/// Deletes what VIERNES stored for this user: settings, routines, logs, downloaded models, voices and Piper.
 /// Only these known entries are removed, never the whole folder blindly, so a custom VIERNES_DATA_DIR that
 /// also holds other files keeps them. Runs after the app closed its logs and helper processes.
 /// </summary>
 public static class UserDataCleaner
 {
-    private static readonly string[] KnownFiles = ["settings.json", "settings.json.tmp", "settings.json.invalid.bak"];
+    private static readonly string[] KnownFiles = [
+        "settings.json", "settings.json.tmp", "settings.json.invalid.bak",
+        "routines.json", "routines.json.tmp", "routines.json.invalid.bak",
+    ];
     private static readonly string[] KnownFolders = ["logs", "models", "voices", "piper", "piper.staging", "downloads"];
 
     /// <returns>True when everything was removed; false when some file was locked or denied.</returns>

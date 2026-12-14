@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Viernes.Application.Automation;
+using Viernes.Application.Routines;
 using Viernes.Core.Abstractions;
 using Viernes.Core.Tools;
 
@@ -8,7 +9,8 @@ namespace Viernes.Application.Tools;
 
 /// <summary>
 /// Runs a tool call requested by the model: known tool → schema check → meaning check → confirmation when sensitive
-/// → execution with a time limit. Every step that fails becomes a Spanish result instead of an exception.
+/// → execution with a time limit → follow-up calls (a routine's steps), each through the same steps. Every step that
+/// fails becomes a Spanish result instead of an exception. Actions that succeed are remembered for save_routine.
 /// </summary>
 public sealed class ToolCallExecutor
 {
@@ -17,13 +19,20 @@ public sealed class ToolCallExecutor
     private readonly TimeSpan confirmationTimeout;
     private readonly TimeSpan toolTimeout;
     private readonly TimeProvider timeProvider;
+    private readonly RecentActions? recentActions;
 
-    public ToolCallExecutor(ToolRegistry registry, IConfirmationPrompt confirmation, AutomationOptions options, TimeProvider timeProvider)
+    public ToolCallExecutor(
+        ToolRegistry registry,
+        IConfirmationPrompt confirmation,
+        AutomationOptions options,
+        TimeProvider timeProvider,
+        RecentActions? recentActions = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         this.registry = registry ?? throw new ArgumentNullException(nameof(registry));
         this.confirmation = confirmation ?? throw new ArgumentNullException(nameof(confirmation));
         this.timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
+        this.recentActions = recentActions;
         confirmationTimeout = TimeSpan.FromSeconds(options.ConfirmationTimeoutSeconds);
         toolTimeout = TimeSpan.FromSeconds(options.ToolTimeoutSeconds);
         MaxRounds = options.MaxToolRounds;
@@ -42,11 +51,14 @@ public sealed class ToolCallExecutor
     public event EventHandler<ToolActivity>? ToolExecuted;
 
     /// <exception cref="OperationCanceledException">The turn was cancelled.</exception>
-    public async Task<ToolOutcome> ExecuteAsync(ToolCall call, CancellationToken cancellationToken)
+    public Task<ToolOutcome> ExecuteAsync(ToolCall call, CancellationToken cancellationToken) =>
+        ExecuteAsync(call, isFollowUp: false, cancellationToken);
+
+    private async Task<ToolOutcome> ExecuteAsync(ToolCall call, bool isFollowUp, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(call);
         var started = timeProvider.GetTimestamp();
-        var (outcome, status, detail) = await RunAsync(call, cancellationToken).ConfigureAwait(false);
+        var (outcome, status, detail) = await RunAsync(call, isFollowUp, cancellationToken).ConfigureAwait(false);
         ToolExecuted?.Invoke(this, new ToolActivity(LoggedName(call), status, timeProvider.GetElapsedTime(started), detail));
         return outcome;
     }
@@ -61,6 +73,7 @@ public sealed class ToolCallExecutor
 
     private async Task<(ToolOutcome Outcome, ToolActivityStatus Status, string? Detail)> RunAsync(
         ToolCall call,
+        bool isFollowUp,
         CancellationToken cancellationToken)
     {
         if (registry.Find(call.Name) is not { } tool)
@@ -84,7 +97,20 @@ public sealed class ToolCallExecutor
                 return (Failed(call.Name, ToolMessages.Declined), ToolActivityStatus.Declined, null);
             }
 
+            // A follow-up never brings its own follow-ups, so a routine cannot start another routine.
+            if (isFollowUp && action.FollowUps.Count > 0)
+            {
+                return (Failed(call.Name, ToolMessages.UnknownTool), ToolActivityStatus.InvalidArguments, "Nested follow-ups.");
+            }
+
             var result = await WithTimeLimitAsync(action.RunAsync, cancellationToken).ConfigureAwait(false);
+
+            if (result.Succeeded)
+            {
+                recentActions?.Record(call);
+                result = await RunFollowUpsAsync(result, action.FollowUps, cancellationToken).ConfigureAwait(false);
+            }
+
             var status = result.Succeeded ? ToolActivityStatus.Succeeded : ToolActivityStatus.Failed;
             return (new ToolOutcome(call.Name, result, tool.ReplyMode), status, null);
         }
@@ -101,6 +127,25 @@ public sealed class ToolCallExecutor
         {
             return (Failed(call.Name, ToolMessages.ActionFailed), ToolActivityStatus.Failed, exception.Message);
         }
+    }
+
+    // Each step keeps its own checks, confirmation and time limit; the first one that fails stops the rest.
+    private async Task<ToolResult> RunFollowUpsAsync(ToolResult first, IReadOnlyList<ToolCall> followUps, CancellationToken cancellationToken)
+    {
+        var messages = new List<string> { first.Message };
+
+        foreach (var followUp in followUps)
+        {
+            var outcome = await ExecuteAsync(followUp, isFollowUp: true, cancellationToken).ConfigureAwait(false);
+            messages.Add(outcome.Result.Message);
+
+            if (!outcome.Result.Succeeded)
+            {
+                return ToolResult.Failure(string.Join(' ', messages));
+            }
+        }
+
+        return first with { Message = string.Join(' ', messages) };
     }
 
     private async Task<T> WithTimeLimitAsync<T>(Func<CancellationToken, Task<T>> operation, CancellationToken cancellationToken)

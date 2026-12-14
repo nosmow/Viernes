@@ -15,6 +15,8 @@ commands, scripts, registry changes or anything that needs administrator rights.
 4. **Confirmation** (sensitive actions only): question shown as a card in the chat (Sí/No buttons) and spoken when the turn came by voice.
    Timeout (`ConfirmationTimeoutSeconds`, 15 s) or an ambiguous answer = **no**.
 5. **Run** with `ToolTimeoutSeconds` (10 s), then a `ToolActivity` entry is added to the chat history ("Abrí Bloc de notas").
+6. **Follow-ups** (`PreparedToolAction.FollowUps`, only `run_routine`): each step goes through steps 1–5 again with its own
+   confirmation and time limit; the first failure stops the rest. A follow-up may not bring follow-ups of its own.
 
 At most `MaxToolRounds` (2) model calls may request tools in one turn, so a confused model cannot loop.
 
@@ -38,6 +40,10 @@ At most `MaxToolRounds` (2) model calls may request tools in one turn, so a conf
 | `get_wifi_status` | — | no | model summarizes |
 | `set_wifi` | `enabled` | **when turning off** | fixed text |
 | `get_system_info` | — | no | model summarizes |
+| `save_routine` | `name` (≤ 40) | **always** (reads the steps back) | fixed text |
+| `run_routine` | `name` (≤ 40) | per step, as if asked directly | fixed text |
+| `list_routines` | — | no | fixed text |
+| `delete_routine` | `name` (≤ 40) | **always** | fixed text |
 
 *Fixed text* (`ToolReplyMode.Direct`): the tool's Spanish sentence is the answer; no second model call (lower latency).
 *Model summarizes*: data goes back to the model as a `tool` message so it can phrase the answer.
@@ -102,6 +108,17 @@ At most `MaxToolRounds` (2) model calls may request tools in one turn, so a conf
   with YouTube, most players. `TryPlay`/`TryPause`/`TrySkipNext`/`TrySkipPrevious`, so "pausa" never starts paused music (a media key would).
 - No session → "No hay nada sonando". Several apps playing → Windows' current session wins.
 
+**Routines** (`Application/Routines`, `JsonRoutineStore`)
+- Learned by example: the user asks for actions, then says "guarda esto como modo trabajo". `RecentActions` keeps the last
+  8 successful action calls of the last 15 min (memory only; queries and routine tools are never kept) and is emptied on save.
+- `save_routine` confirms with the steps read back ("¿Guardo la rutina «modo trabajo» con: abrir Spotify, pausar la música?");
+  same name → replace question. Max 30 routines.
+- `run_routine` replays the stored calls without asking the model again, so small models only need to pick the name.
+  Steps are revalidated every time (an app removed from the catalog fails then); a step whose tool is not an action → "dañada".
+- Names match like app names: accents/case ignored, leading "la/el/mi rutina" dropped, one-letter slips tolerated.
+- Stored in `routines.json` in the data folder (temp file + move; invalid JSON kept as `.invalid.bak`). It holds the
+  arguments, e.g. the text of `type_text`; "Borrar mis datos" deletes it.
+
 **Volume** (`CoreAudioVolumeControl`, NAudio CoreAudio): default output device; levels clamped to 0–100.
 
 **Wi-Fi** (`WinRtNetworkStatusService`): `Windows.Devices.Radios` for on/off, `NetworkInformation` for SSID and internet.
@@ -138,7 +155,7 @@ The Settings tab shows the effective list (read only; edit settings.json); insta
 
 Logs keep the tool name, outcome, duration and a short detail, **never** the arguments (they may contain what the user said).
 Since Phase 6 a tool name the model invented is logged as `(unknown)` and unknown argument names are not logged either,
-because both can echo the user's words. Calls beyond `MaxToolCallsPerRound` in one answer are refused (`Skipped`). See `docs/SECURITY.md`.
+because both can echo the user's words. Routine names and steps are never logged; each replayed step is logged like a normal call. Calls beyond `MaxToolCallsPerRound` in one answer are refused (`Skipped`). See `docs/SECURITY.md`.
 
 ## Tests
 
