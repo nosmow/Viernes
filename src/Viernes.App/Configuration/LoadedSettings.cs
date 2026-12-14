@@ -28,5 +28,7 @@ public sealed record LoadedSettings(
 
     public SetupOptions Setup { get; init; } = new();
 
+    public AppearanceOptions Appearance { get; init; } = new();
+
     public bool HasProblems => Problems.Count > 0;
 }

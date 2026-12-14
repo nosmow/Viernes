@@ -27,21 +27,21 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type viewModels:ChatMessageViewModel}">
                             <Border x:Name="Bubble" CornerRadius="12" Padding="12,8" Margin="0,4" MaxWidth="560"
-                                    HorizontalAlignment="Left" Background="{StaticResource SurfaceRaisedBrush}">
+                                    HorizontalAlignment="Left" Background="{DynamicResource SurfaceRaisedBrush}">
                                 <StackPanel>
-                                    <TextBlock x:Name="BodyText" Text="{Binding Text}" TextWrapping="Wrap" FontSize="14" />
+                                    <TextBlock x:Name="BodyText" Text="{Binding Text}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeBody}" />
                                     <TextBlock Text="Pensando…" Style="{StaticResource CaptionStyle}"
                                                Visibility="{Binding IsWaitingForFirstToken, Converter={StaticResource BooleanToVisibility}}" />
                                     <TextBlock x:Name="NoteText" Text="{Binding Note}" Margin="0,4,0,0"
-                                               Style="{StaticResource CaptionStyle}" Foreground="{StaticResource WarningBrush}" />
-                                    <TextBlock Text="{Binding Timestamp, StringFormat={}{0:HH:mm}}" FontSize="10"
-                                               Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" />
+                                               Style="{StaticResource CaptionStyle}" Foreground="{DynamicResource WarningBrush}" />
+                                    <TextBlock Text="{Binding Timestamp, StringFormat={}{0:HH:mm}}" FontSize="{DynamicResource FontSizeTiny}"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" />
                                 </StackPanel>
                             </Border>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding IsUser}" Value="True">
                                     <Setter TargetName="Bubble" Property="HorizontalAlignment" Value="Right" />
-                                    <Setter TargetName="Bubble" Property="Background" Value="{StaticResource UserBubbleBrush}" />
+                                    <Setter TargetName="Bubble" Property="Background" Value="{DynamicResource UserBubbleBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding Text}" Value="">
                                     <Setter TargetName="BodyText" Property="Visibility" Value="Collapsed" />
@@ -56,7 +56,7 @@
             </ScrollViewer>
 
             <Border Grid.Row="2" Margin="16,8,16,0" Padding="12,10" CornerRadius="10" BorderThickness="1"
-                    BorderBrush="{StaticResource WarningBrush}" Background="{StaticResource SurfaceRaisedBrush}"
+                    BorderBrush="{DynamicResource WarningBrush}" Background="{DynamicResource SurfaceRaisedBrush}"
                     DataContext="{Binding Confirmation}"
                     Visibility="{Binding IsPending, Converter={StaticResource BooleanToVisibility}}"
                     AutomationProperties.Name="Confirmación pendiente">

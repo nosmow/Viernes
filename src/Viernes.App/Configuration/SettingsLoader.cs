@@ -48,12 +48,19 @@ public static class SettingsLoader
         var logging = BindSection(configuration, LoggingOptions.SectionName, () => new LoggingOptions(), l => l.Validate(), problems);
         var updates = BindSection(configuration, UpdateOptions.SectionName, () => new UpdateOptions(), u => u.Validate(), problems);
         var setup = BindSection(configuration, SetupOptions.SectionName, () => new SetupOptions(), _ => SetupOptions.Validate(), problems);
+        var appearance = BindSection(
+            configuration,
+            AppearanceOptions.SectionName,
+            () => new AppearanceOptions(),
+            a => a.Validate(),
+            problems);
 
         return new LoadedSettings(ollama, conversation, assistant, voice, whisper, piper, automation, problems)
         {
             Logging = logging,
             Updates = updates,
             Setup = setup,
+            Appearance = appearance,
         };
     }
 

@@ -24,8 +24,10 @@ public sealed partial class MainViewModel : ObservableObject
         AutomationViewModel automation,
         AboutViewModel about,
         ModelServerStarter serverStarter,
+        AppearanceViewModel appearance,
         LoadedSettings settings)
     {
+        Appearance = appearance;
         this.serverStarter = serverStarter;
         serverStarter.Starting += (_, _) => IsStartingModelServer = true;
         About = about;
@@ -65,6 +67,8 @@ public sealed partial class MainViewModel : ObservableObject
     public AutomationViewModel Automation { get; }
 
     public AboutViewModel About { get; }
+
+    public AppearanceViewModel Appearance { get; }
 
     /// <summary>True while VIERNES waits for Ollama, which it just started, to answer.</summary>
     [ObservableProperty]

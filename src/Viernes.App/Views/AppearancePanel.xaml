@@ -1,0 +1,23 @@
+<UserControl x:Class="Viernes.App.Views.AppearancePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="4,16,4,4">
+            <TextBlock x:Name="ThemeTitle" Text="TEMA" Style="{StaticResource SectionTitleStyle}" />
+            <StackPanel AutomationProperties.LabeledBy="{Binding ElementName=ThemeTitle}">
+                <RadioButton GroupName="Theme" Content="Oscuro" Margin="0,0,0,4" IsChecked="{Binding IsDarkTheme}" />
+                <RadioButton GroupName="Theme" Content="Claro" IsChecked="{Binding IsLightTheme}" />
+            </StackPanel>
+
+            <Separator Margin="0,24" />
+
+            <TextBlock x:Name="FontTitle" Text="FUENTE" Style="{StaticResource SectionTitleStyle}" />
+            <StackPanel AutomationProperties.LabeledBy="{Binding ElementName=FontTitle}">
+                <RadioButton GroupName="Font" Content="Terminal (VT323)" Margin="0,0,0,4" IsChecked="{Binding IsTerminalFont}" />
+                <RadioButton GroupName="Font" Content="Del sistema (Segoe UI)" IsChecked="{Binding IsSystemFont}" />
+            </StackPanel>
+            <TextBlock Margin="0,8,0,0" Style="{StaticResource CaptionStyle}"
+                       Text="Los cambios se aplican al momento y se guardan para la próxima vez." />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -5,13 +5,15 @@
         xmlns:views="clr-namespace:Viernes.App.Views"
         Title="VIERNES" Icon="/Assets/viernes.ico" Width="560" Height="680" MinWidth="420" MinHeight="600"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource WindowBackgroundBrush}"
-        Foreground="{StaticResource TextPrimaryBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}" FontFamily="{DynamicResource AppFont}" FontSize="{DynamicResource FontSizeBody}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
     <Window.InputBindings>
         <KeyBinding Key="Escape" Command="{Binding Chat.SendCancelCommand}" />
     </Window.InputBindings>
 
     <Grid>
+        <!-- Faint falling 0s and 1s behind everything; kept nearly invisible so it never gets in the way. -->
+        <controls:BinaryRain Opacity="0.09" />
         <Grid Margin="20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -44,8 +46,24 @@
                             <Setter Property="AutomationProperties.ItemStatus" Value="Oculta" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsChatOpen}" Value="True">
-                                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
                                     <Setter Property="AutomationProperties.ItemStatus" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button x:Name="ThemeButton" Padding="12,5" Margin="0,0,8,0" Command="{Binding Appearance.ToggleThemeCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource TerminalButtonStyle}">
+                            <Setter Property="Content" Value="[ claro ]" />
+                            <Setter Property="AutomationProperties.Name" Value="Cambiar a modo claro" />
+                            <Setter Property="ToolTip" Value="Cambiar a modo claro" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Appearance.IsLightTheme}" Value="True">
+                                    <Setter Property="Content" Value="[ oscuro ]" />
+                                    <Setter Property="AutomationProperties.Name" Value="Cambiar a modo oscuro" />
+                                    <Setter Property="ToolTip" Value="Cambiar a modo oscuro" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -57,8 +75,8 @@
             </StackPanel>
 
             <!-- Error / warning banner -->
-            <Border Grid.ColumnSpan="2" Margin="0,0,210,16" Padding="14,10" CornerRadius="10"
-                    Background="{StaticResource BannerBrush}" BorderBrush="{StaticResource DangerBrush}" BorderThickness="1"
+            <Border Grid.ColumnSpan="2" Margin="0,42,0,16" Padding="14,10" CornerRadius="10"
+                    Background="{DynamicResource BannerBrush}" BorderBrush="{DynamicResource DangerBrush}" BorderThickness="1"
                     Visibility="{Binding Status.HasError, Converter={StaticResource BooleanToVisibility}}"
                     AutomationProperties.LiveSetting="Assertive">
                 <DockPanel>
@@ -70,14 +88,14 @@
 
             <!-- Identity and assistant state, in a console style that matches the pixel face. -->
             <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock Text="VIERNES" Style="{StaticResource TerminalTextStyle}" FontSize="20" FontWeight="SemiBold"
-                           Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Text="VIERNES" Style="{StaticResource TerminalTextStyle}" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold"
+                           Foreground="{DynamicResource AccentBrush}" />
                 <TextBlock Text="// asistente local" Style="{StaticResource TerminalTextStyle}" Margin="0,2,0,0" />
                 <controls:AssistantFace x:Name="Face" State="{Binding Status.State}" IsHearingVoice="{Binding Status.IsHearingVoice}"
                                         Margin="0,20,0,8" AutomationProperties.Name="{Binding Status.StateLabel}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" AutomationProperties.LiveSetting="Polite"
                             AutomationProperties.Name="{Binding Status.StateLabel}">
-                    <TextBlock Style="{StaticResource TerminalTextStyle}" FontSize="16" Foreground="{Binding FaceBrush, ElementName=Face}">
+                    <TextBlock Style="{StaticResource TerminalTextStyle}" FontSize="{DynamicResource FontSizeLarge}" Foreground="{Binding FaceBrush, ElementName=Face}">
                         <Run Text="&gt; " /><Run Text="{Binding Status.StateLabel, Mode=OneWay}" />
                     </TextBlock>
                     <!-- Blinking console cursor. -->
@@ -120,7 +138,7 @@
                 </Button>
                 <StackPanel Margin="0,12,0,0" Orientation="Horizontal" HorizontalAlignment="Center">
                     <TextBlock Text="mic:" Style="{StaticResource TerminalTextStyle}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <ComboBox Width="220" FontFamily="{StaticResource MonoFont}" FontSize="12"
+                    <ComboBox Width="220" FontFamily="{DynamicResource AppFont}" FontSize="{DynamicResource FontSizeSmall}"
                               ItemsSource="{Binding VoiceSettings.Microphones}"
                               SelectedItem="{Binding VoiceSettings.SelectedMicrophone}"
                               ItemTemplate="{StaticResource AudioDeviceTemplate}"

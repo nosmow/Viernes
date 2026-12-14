@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- VT323 terminal font (SIL OFL 1.1, Assets/Fonts), the default. Its glyphs are small for their size, so every size is about 1.35x the system one. -->
+    <FontFamily x:Key="AppFont">/Viernes.App;component/Assets/Fonts/#VT323</FontFamily>
+
+    <sys:Double x:Key="FontSizeTiny">13</sys:Double>
+    <sys:Double x:Key="FontSizeSmall">16</sys:Double>
+    <sys:Double x:Key="FontSizeButton">18</sys:Double>
+    <sys:Double x:Key="FontSizeBody">19</sys:Double>
+    <sys:Double x:Key="FontSizeHeader">20</sys:Double>
+    <sys:Double x:Key="FontSizeLarge">22</sys:Double>
+    <sys:Double x:Key="FontSizeTitle">28</sys:Double>
+    <sys:Double x:Key="FontSizeDisplay">30</sys:Double>
+    <!-- Default size of the Fluent controls. -->
+    <sys:Double x:Key="ControlContentThemeFontSize">19</sys:Double>
+</ResourceDictionary>

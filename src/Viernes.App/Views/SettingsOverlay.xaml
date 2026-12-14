@@ -10,7 +10,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="TabControl">
                         <DockPanel>
-                            <Border x:Name="List" DockPanel.Dock="Left" BorderBrush="{StaticResource BorderBrush}"
+                            <Border x:Name="List" DockPanel.Dock="Left" BorderBrush="{DynamicResource BorderBrush}"
                                     BorderThickness="0,0,1,0" Padding="0,8,0,0">
                                 <WrapPanel x:Name="Items" IsItemsHost="True" Orientation="Vertical" ItemWidth="180"
                                            KeyboardNavigation.DirectionalNavigation="Cycle" />
@@ -32,9 +32,9 @@
             </Setter>
         </Style>
         <Style x:Key="SectionStyle" TargetType="TabItem">
-            <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+            <Setter Property="FontSize" Value="{DynamicResource FontSizeButton}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -51,12 +51,12 @@
                                 <Setter TargetName="Row" Property="Padding" Value="10,8" />
                             </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Row" Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-                                <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                                <Setter TargetName="Row" Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
                                 <Setter TargetName="Prompt" Property="Opacity" Value="1" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -94,14 +94,14 @@
             </Style>
         </Grid.Style>
 
-        <Border Background="#CC05080E">
+        <Border Background="{DynamicResource BackdropBrush}">
             <Border.InputBindings>
                 <MouseBinding MouseAction="LeftClick" Command="{Binding CloseSettingsCommand}" />
             </Border.InputBindings>
         </Border>
 
         <Border x:Name="Card" MaxWidth="900" MaxHeight="640"
-                Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                 KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle"
                 AutomationProperties.Name="Ajustes">
             <Border.Style>
@@ -122,15 +122,15 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="16,10">
                     <DockPanel>
                         <Button x:Name="CloseButton" DockPanel.Dock="Right" Content="[ x ]" Padding="10,4"
                                 Style="{StaticResource TerminalButtonStyle}"
                                 Command="{Binding CloseSettingsCommand}"
                                 AutomationProperties.Name="Cerrar ajustes" ToolTip="Cerrar (Esc)" />
-                        <TextBlock Text="// ajustes" Style="{StaticResource TerminalTextStyle}" FontSize="15"
+                        <TextBlock Text="// ajustes" Style="{StaticResource TerminalTextStyle}" FontSize="{DynamicResource FontSizeHeader}"
                                    HorizontalAlignment="Left" VerticalAlignment="Center"
-                                   Foreground="{StaticResource TextPrimaryBrush}" />
+                                   Foreground="{DynamicResource TextPrimaryBrush}" />
                     </DockPanel>
                 </Border>
                 <TabControl x:Name="Sections" Grid.Row="1" Style="{StaticResource SectionsStyle}"
@@ -143,6 +143,9 @@
                     </TabItem>
                     <TabItem Header="Voz">
                         <views:VoiceSettingsPanel DataContext="{Binding VoiceSettings}" />
+                    </TabItem>
+                    <TabItem Header="Apariencia">
+                        <views:AppearancePanel DataContext="{Binding Appearance}" />
                     </TabItem>
                     <TabItem Header="Acciones">
                         <views:AutomationPanel DataContext="{Binding Automation}" />

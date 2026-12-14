@@ -1,55 +1,32 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- VIERNES palette: deep night background with a cyan "energy" accent. -->
-    <Color x:Key="BackgroundColor">#FF0A0E16</Color>
-    <Color x:Key="SurfaceColor">#FF111827</Color>
-    <Color x:Key="SurfaceRaisedColor">#FF172033</Color>
-    <Color x:Key="BorderColor">#FF243049</Color>
-    <Color x:Key="TextPrimaryColor">#FFE6EDF7</Color>
-    <Color x:Key="TextSecondaryColor">#FF8FA3BF</Color>
-    <Color x:Key="AccentColor">#FF22D3EE</Color>
-    <Color x:Key="ThinkingColor">#FFA78BFA</Color>
-    <Color x:Key="RespondingColor">#FF2DD4BF</Color>
-    <Color x:Key="HearingColor">#FFFBBF24</Color>
-    <Color x:Key="DangerColor">#FFF87171</Color>
-    <Color x:Key="WarningColor">#FFFBBF24</Color>
-    <Color x:Key="SuccessColor">#FF34D399</Color>
+    <!-- Shared styles. Colors come from Palette.Dark.xaml or Palette.Light.xaml, so they are DynamicResource:
+         switching the theme replaces the palette while the app runs. -->
 
-    <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}" />
-    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
-    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{StaticResource SurfaceRaisedColor}" />
-    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
-    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
-    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
-    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
-    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
-    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
-    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
-    <SolidColorBrush x:Key="UserBubbleBrush" Color="#FF0E3A4A" />
-    <SolidColorBrush x:Key="BannerBrush" Color="#FF3A1A1F" />
+    <!-- Fonts and text sizes (AppFont, FontSize*) come from Fonts.Terminal.xaml or Fonts.System.xaml, also swapped
+         while the app runs. The background rain always uses the terminal font. -->
+    <FontFamily x:Key="RainFont">/Viernes.App;component/Assets/Fonts/#VT323</FontFamily>
 
-    <LinearGradientBrush x:Key="WindowBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF0A0E16" Offset="0" />
-        <GradientStop Color="#FF0D1524" Offset="0.6" />
-        <GradientStop Color="#FF0A1A22" Offset="1" />
-    </LinearGradientBrush>
-
-    <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
+    <!-- Tooltips live in their own popup and do not inherit the window font. -->
+    <Style TargetType="ToolTip" BasedOn="{StaticResource {x:Type ToolTip}}">
+        <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+    </Style>
 
     <!-- Console-style text next to the pixel face. -->
     <Style x:Key="TerminalTextStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
 
     <!-- Square outlined console button; the border and text take the Foreground color. -->
     <Style x:Key="TerminalButtonStyle" TargetType="Button">
-        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+        <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeButton}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Padding" Value="14,7" />
         <Setter Property="Cursor" Value="Hand" />
@@ -80,23 +57,23 @@
     </Style>
 
     <Style x:Key="CardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="14" />
         <Setter Property="Padding" Value="16" />
     </Style>
 
     <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Margin" Value="0,0,0,8" />
     </Style>
 
     <Style x:Key="CaptionStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeSmall}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
@@ -104,7 +81,7 @@
     <DataTemplate x:Key="AudioDeviceTemplate">
         <StackPanel Orientation="Horizontal">
             <TextBlock Text="{Binding Name}" />
-            <TextBlock x:Name="MutedMark" Text=" (silenciado)" Foreground="{StaticResource WarningBrush}" Visibility="Collapsed" />
+            <TextBlock x:Name="MutedMark" Text=" (silenciado)" Foreground="{DynamicResource WarningBrush}" Visibility="Collapsed" />
         </StackPanel>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsMuted}" Value="True">

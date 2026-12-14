@@ -5,6 +5,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Viernes.App.Presentation;
 using Viernes.Core.Assistant;
 
 namespace Viernes.App.Controls;
@@ -33,19 +34,16 @@ public partial class AssistantFace
     private const double DoubleBlinkChance = 0.2;
     private const int SparkleTicks = 4;
     private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(100);
-    private static readonly TimeSpan BlinkLength = TimeSpan.FromMilliseconds(130);
-    private static readonly TimeSpan DoubleBlinkGap = TimeSpan.FromMilliseconds(260);
+    private static readonly TimeSpan BlinkLength = TimeSpan.FromMilliseconds(130), DoubleBlinkGap = TimeSpan.FromMilliseconds(260);
     private static readonly Duration ColorTransition = new(TimeSpan.FromMilliseconds(350));
 
     private readonly Storyboard breathe;
     private readonly Rectangle[,] pixels = new Rectangle[FaceFrames.Rows, FaceFrames.Columns];
     private readonly DispatcherTimer timer = new() { Interval = Tick };
 
-    private DateTime nextBlinkAt;
-    private DateTime blinkEndsAt;
+    private DateTime nextBlinkAt, blinkEndsAt;
     private bool pendingSecondBlink;
-    private int mouthFrame;
-    private int tickCount;
+    private int mouthFrame, tickCount;
 
     public AssistantFace()
     {
@@ -53,9 +51,11 @@ public partial class AssistantFace
         breathe = (Storyboard)Resources["BreatheStoryboard"];
         BuildMatrix();
         timer.Tick += (_, _) => Animate();
-        Loaded += (_, _) => ApplyState();
-        Unloaded += (_, _) => StopAll();
+        Loaded += (_, _) => { ApplyState(); ThemeManager.Changed += OnThemeChanged; };
+        Unloaded += (_, _) => { StopAll(); ThemeManager.Changed -= OnThemeChanged; };
     }
+
+    private void OnThemeChanged(object? sender, EventArgs e) => ApplyColor();
 
     public AssistantState State
     {

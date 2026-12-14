@@ -26,7 +26,7 @@ public partial class MainWindow : Window
         this.createSetupWindow = createSetupWindow;
         InitializeComponent();
         DataContext = viewModel;
-        SourceInitialized += (_, _) => DarkTitleBar.Apply(this);
+        SourceInitialized += (_, _) => ThemedTitleBar.Apply(this);
         Loaded += async (_, _) => await viewModel.InitializeCommand.ExecuteAsync(null);
         viewModel.FirstRunSetupRequested += async (_, _) => await ShowSetupAsync();
         viewModel.About.SetupRequested += async (_, _) => await ShowSetupAsync();

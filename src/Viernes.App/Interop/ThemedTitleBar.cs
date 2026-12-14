@@ -5,13 +5,14 @@ using System.Windows.Interop;
 namespace Viernes.App.Interop;
 
 /// <summary>
-/// Asks Windows to draw a dark title bar so the native frame matches the dark theme.
+/// Asks Windows to draw a dark or light title bar so the native frame matches the current VIERNES theme.
 /// </summary>
-internal static partial class DarkTitleBar
+internal static partial class ThemedTitleBar
 {
     // DWMWA_USE_IMMERSIVE_DARK_MODE, documented for Windows 10 20H1 (build 19041) and later.
     private const int UseImmersiveDarkModeAttribute = 20;
 
+    /// <summary>Applies the theme of the palette in use ("IsDarkTheme" resource). Does nothing before the window has a handle.</summary>
     public static void Apply(Window window)
     {
         var handle = new WindowInteropHelper(window).Handle;
@@ -21,7 +22,7 @@ internal static partial class DarkTitleBar
             return;
         }
 
-        var enabled = 1;
+        var enabled = window.TryFindResource("IsDarkTheme") is true ? 1 : 0;
         // Purely cosmetic: a failure (HRESULT) leaves the default title bar, so the result is ignored.
         _ = DwmSetWindowAttribute(handle, UseImmersiveDarkModeAttribute, ref enabled, sizeof(int));
     }

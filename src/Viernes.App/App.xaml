@@ -6,8 +6,11 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <!-- Fluent dark styles for standard controls (part of WPF since .NET 9), then the VIERNES palette. -->
+                <!-- Fluent styles for standard controls (part of WPF since .NET 9), the VIERNES palette, then shared styles.
+                     ThemeManager swaps the first two (dark or light) and the fonts (terminal or system). -->
                 <ResourceDictionary Source="pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.Dark.xaml" />
+                <ResourceDictionary Source="Resources/Palette.Dark.xaml" />
+                <ResourceDictionary Source="Resources/Fonts.Terminal.xaml" />
                 <ResourceDictionary Source="Resources/Theme.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="BooleanToVisibility" />

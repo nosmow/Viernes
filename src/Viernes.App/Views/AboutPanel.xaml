@@ -33,7 +33,7 @@
             <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
                        Text="{Binding DataFolder, StringFormat='Ajustes, registros y archivos de voz se guardan en {0}. Desinstalar VIERNES no los borra.'}" />
             <Button Margin="0,12,0,0" HorizontalAlignment="Left" Content="Borrar mis datos y cerrar"
-                    Command="{Binding DeleteMyDataCommand}" Foreground="{StaticResource DangerBrush}" />
+                    Command="{Binding DeleteMyDataCommand}" Foreground="{DynamicResource DangerBrush}" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

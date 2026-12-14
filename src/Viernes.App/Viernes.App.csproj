@@ -34,6 +34,7 @@
     <!-- Logo embedded for window icons and in-app branding. -->
     <Resource Include="Assets\viernes.ico" />
     <Resource Include="Assets\viernes-logo.png" />
+    <Resource Include="Assets\Fonts\VT323-Regular.ttf" />
   </ItemGroup>
 
   <ItemGroup>

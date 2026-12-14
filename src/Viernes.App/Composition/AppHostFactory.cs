@@ -54,6 +54,9 @@ internal static class AppHostFactory
         services.AddSingleton(settings.Assistant);
         services.AddSingleton(settings.Voice);
         services.AddSingleton(new UserSettingsStore(paths.SettingsFile));
+        services.AddSingleton(settings.Appearance);
+        services.AddSingleton<ThemeManager>();
+        services.AddSingleton<AppearanceViewModel>();
     }
 
     private static void AddLanguageModel(IServiceCollection services, OllamaOptions ollama)

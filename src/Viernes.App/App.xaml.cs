@@ -32,6 +32,7 @@ public partial class App : System.Windows.Application
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
         StartupLog.Write(logger, settings);
+        host.Services.GetRequiredService<ThemeManager>().ApplySaved();
         host.Services.GetRequiredService<ModelLifetime>().PreloadWhenListening(host.Services.GetRequiredService<ViewModels.VoiceViewModel>());
         var window = host.Services.GetRequiredService<MainWindow>();
         MainWindow = window;

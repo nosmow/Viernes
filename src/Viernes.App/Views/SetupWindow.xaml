@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Preparar VIERNES" Icon="/Assets/viernes.ico" Width="640" Height="760" MinWidth="520" MinHeight="560"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        Background="{StaticResource WindowBackgroundBrush}"
-        Foreground="{StaticResource TextPrimaryBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}" FontFamily="{DynamicResource AppFont}" FontSize="{DynamicResource FontSizeBody}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
     <DockPanel Margin="24">
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0" LastChildFill="False">
             <Button DockPanel.Dock="Right" Content="Terminar" Command="{Binding FinishCommand}"
@@ -13,7 +13,7 @@
 
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <TextBlock Text="Preparar VIERNES" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="Preparar VIERNES" FontSize="{DynamicResource FontSizeDisplay}" FontWeight="SemiBold" />
                 <TextBlock Margin="0,8,0,0" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
                            Text="Todo funciona en tu equipo. Solo se descarga algo cuando pulsas un botón, desde las fuentes oficiales indicadas, y cada archivo se comprueba con su huella SHA-256 antes de usarlo." />
 
@@ -50,7 +50,7 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE73E;"
-                                                   Foreground="{StaticResource AccentBrush}" Margin="0,2,0,0"
+                                                   Foreground="{DynamicResource AccentBrush}" Margin="0,2,0,0"
                                                    Visibility="{Binding IsInstalled, Converter={StaticResource BooleanToVisibility}}" />
                                         <StackPanel Grid.Column="1">
                                             <TextBlock Text="{Binding Name}" />
