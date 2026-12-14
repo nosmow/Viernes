@@ -24,7 +24,7 @@ public sealed class SaveRoutineTool : IAssistantTool
 
     public ToolDefinition Definition { get; } = ToolSchema.Define(
         "save_routine",
-        "Saves the actions you just did as a routine with a name, so the user can repeat them later. Use when the user says remember, learn or save this as a routine.",
+        "Remembers the actions you already did in this conversation as a routine with a name the user gives (\"esto como modo trabajo\"). You already know the actions: never ask which. Not for saving documents.",
         ToolParameter.Text(NameParameter, "Short routine name as the user said it, e.g. modo trabajo.", RoutineBook.MaxNameLength));
 
     public ToolReplyMode ReplyMode => ToolReplyMode.Direct;

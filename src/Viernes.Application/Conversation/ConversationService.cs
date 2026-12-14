@@ -10,6 +10,7 @@ namespace Viernes.Application.Conversation;
 /// <summary>
 /// Holds the in-memory history of one session and runs a text turn against the language model.
 /// When tools are available the model may request them; <see cref="ToolCallExecutor"/> decides what really runs.
+/// A few fixed phrases (<see cref="DirectCommands"/>) go straight to their tool without a model call.
 /// </summary>
 public sealed class ConversationService
 {
@@ -95,6 +96,12 @@ public sealed class ConversationService
         try
         {
             history.Add(ChatMessage.FromUser(LimitLength(userText.Trim())));
+
+            if (DirectCall(userText) is { } call)
+            {
+                return await RunDirectAsync(call, onContentDelta, cancellationToken).ConfigureAwait(false);
+            }
+
             return await GenerateAsync(generate, onContentDelta, cancellationToken).ConfigureAwait(false);
         }
         catch
@@ -107,6 +114,20 @@ public sealed class ConversationService
         {
             turnGate.Release();
         }
+    }
+
+    // A phrase such as "pausa la música" needs no model; a tool disabled in settings stays disabled.
+    private ToolCall? DirectCall(string userText) =>
+        tools is not null && DirectCommands.Match(userText) is { } call && tools.Definitions.Any(tool => tool.Name == call.Name)
+            ? call
+            : null;
+
+    private async Task<ChatCompletion> RunDirectAsync(ToolCall call, Action<string>? onContentDelta, CancellationToken cancellationToken)
+    {
+        history.Add(ChatMessage.FromAssistant(string.Empty) with { ToolCalls = [call] });
+        var outcome = await tools!.ExecuteAsync(call, cancellationToken).ConfigureAwait(false);
+        history.Add(ChatMessage.FromTool(call.Name, outcome.Result.Message));
+        return CompleteWithToolMessages(new ChatCompletion(string.Empty, [], GenerationMetrics.Empty), [outcome], onContentDelta);
     }
 
     // The input box already stops at the limit; this also covers voice and any other caller.

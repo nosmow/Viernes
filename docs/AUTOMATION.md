@@ -20,6 +20,11 @@ commands, scripts, registry changes or anything that needs administrator rights.
 
 At most `MaxToolRounds` (2) model calls may request tools in one turn, so a confused model cannot loop.
 
+**Direct phrases** (`DirectCommands`): a whole utterance such as "pausa la música", "siguiente canción", "canción anterior" or
+"guarda esto como modo trabajo" becomes the tool call itself, without a model call (qwen3:4b-instruct used to answer
+"Pauso la música" without calling the tool). The call still goes through the executor (steps 1–5). Only whole phrases match:
+"pausa la música y abre Word" goes to the model. A tool disabled in settings is not reached this way either.
+
 ## Tools
 
 | Tool | Arguments | Confirmation | Reply |

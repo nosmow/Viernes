@@ -30,7 +30,7 @@ public sealed class MediaControlTool : IAssistantTool
 
     public ToolDefinition Definition { get; } = ToolSchema.Define(
         "media_control",
-        "Pauses, resumes or skips the music or video that is already playing in any app (Spotify, YouTube, a player).",
+        "Pauses, resumes, skips to the next or goes back to the previous song or video that is playing (Spotify, YouTube, any player). Call it for pausa, para, sigue, siguiente canción, anterior.",
         ToolParameter.Text(ActionParameter, "One of: play, pause, next, previous.", 10));
 
     public ToolReplyMode ReplyMode => ToolReplyMode.Direct;

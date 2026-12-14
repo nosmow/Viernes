@@ -28,7 +28,7 @@ public sealed class PressKeysTool : IAssistantTool
 
     public ToolDefinition Definition { get; } = ToolSchema.Define(
         "press_keys",
-        "Presses one keyboard shortcut in an application, e.g. ctrl+s to save, ctrl+n for a new document, enter, f5.",
+        "Presses one keyboard shortcut in an application. Saving the open document is ctrl+s and needs no file name (guarda el documento, guárdalo). Also ctrl+n new document, enter, f5.",
         ToolParameter.Text(OpenApplicationTool.AppNameParameter, "Application name as the user said it, e.g. bloc de notas, word.", OpenApplicationTool.MaxNameLength),
         ToolParameter.Text(KeysParameter, "Shortcut joined with +, e.g. ctrl+s, ctrl+shift+n, alt+f4, enter. Only ctrl, shift and alt as modifiers.", MaxKeysLength));
 

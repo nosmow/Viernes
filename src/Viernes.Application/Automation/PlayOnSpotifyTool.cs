@@ -28,7 +28,7 @@ public sealed class PlayOnSpotifyTool : IAssistantTool
 
     public ToolDefinition Definition { get; } = ToolSchema.Define(
         "play_on_spotify",
-        "Plays a song, artist, album or playlist on Spotify. Use it whenever the user mentions Spotify.",
+        "Plays a song, artist, album or playlist on Spotify; it opens Spotify itself. Use it whenever the user mentions Spotify.",
         ToolParameter.Text(QueryParameter, "Song, artist, album or playlist, without the word Spotify.", MaxQueryLength));
 
     public ToolReplyMode ReplyMode => ToolReplyMode.Direct;

@@ -22,7 +22,7 @@ public sealed class OpenApplicationTool : IAssistantTool
 
     public ToolDefinition Definition { get; } = ToolSchema.Define(
         "open_app",
-        "Opens an application installed on this computer or from the user's list.",
+        "Opens an application and does nothing else. If the user also wants a song played, text written or a key pressed, call that tool instead or as well (play_on_spotify and type_text open the app themselves).",
         ToolParameter.Text(AppNameParameter, "Application name as the user said it, e.g. bloc de notas, spotify, chrome.", MaxNameLength));
 
     public ToolReplyMode ReplyMode => ToolReplyMode.Direct;
