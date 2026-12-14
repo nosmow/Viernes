@@ -1,4 +1,5 @@
 using System.Globalization;
+using Viernes.Core.Automation;
 
 namespace Viernes.Application.Tools;
 
@@ -23,6 +24,8 @@ public static class ToolMessages
     public const string WifiUnavailable = "El Wi-Fi está bloqueado por el sistema, por ejemplo por el modo avión o un interruptor.";
     public const string WifiOffQuestion = "Si apago el Wi-Fi perderás la conexión a Internet. ¿Lo apago?";
     public const string NothingToType = "No me dijiste qué escribir.";
+    public const string NoMediaPlaying = "No hay nada sonando que pueda controlar.";
+    public const string MediaRefused = "La aplicación que está sonando no aceptó la orden.";
     public const string UrlRejected = "Solo puedo abrir direcciones web normales que empiecen por http o https.";
 
     public static string TooManyActions(int maximum) => $"No hago más de {maximum} acciones a la vez; pídeme el resto después.";
@@ -68,6 +71,25 @@ public static class ToolMessages
     public static string TypingInterrupted(string name) => $"Dejé de escribir en {name} porque cambiaste de ventana.";
 
     public static string TypingNotFocused(string name) => $"Windows no me dejó traer {name} al frente, así que no escribí nada.";
+
+    public static string CannotPressIn(string name) => $"No tengo permitido pulsar teclas en {name}.";
+
+    public static string UnknownShortcut(string keys) =>
+        $"No sé pulsar «{keys}». Uso atajos con Ctrl, Mayús o Alt y una tecla, como Ctrl+S.";
+
+    public static string PressQuestion(string keys, string name) => $"¿Pulso {keys} en {name}?";
+
+    public static string KeysPressed(string keys, string name) => $"Pulsé {keys} en {name}.";
+
+    public static string PressNotFocused(string name) => $"Windows no me dejó traer {name} al frente, así que no pulsé nada.";
+
+    public static string MediaDone(MediaCommand command) => command switch
+    {
+        MediaCommand.Play => "Reanudé la reproducción.",
+        MediaCommand.Pause => "Pausé la reproducción.",
+        MediaCommand.Next => "Pasé a la siguiente.",
+        _ => "Volví a la anterior.",
+    };
 
     public static string UrlOpened(string host) => $"Abrí {host} en el navegador.";
 

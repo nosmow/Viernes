@@ -28,6 +28,8 @@ At most `MaxToolRounds` (2) model calls may request tools in one turn, so a conf
 | `search_youtube` | `query` (≤ 200) | no | fixed text |
 | `play_on_spotify` | `query` (≤ 200) | no | fixed text |
 | `type_text` | `app_name` (≤ 60), `text` (≤ 500, one line) | no | fixed text |
+| `press_keys` | `app_name` (≤ 60), `keys` (≤ 40, e.g. `ctrl+s`) | **Enter, Supr, Alt+F4, Ctrl+W** | fixed text |
+| `media_control` | `action`: play, pause, next, previous | no | fixed text |
 | `open_url` | `url` (≤ 2048) | no | fixed text |
 | `set_volume` | `level` 0–100 | no | fixed text |
 | `change_volume` | `step` −100…100 | no | fixed text |
@@ -83,9 +85,22 @@ At most `MaxToolRounds` (2) model calls may request tools in one turn, so a conf
 - Target is a catalog app with known process names (so discovered Store apps without an `.exe` cannot be typed into). Launched if not running.
 - Waits ≤ 6 s for its visible main window, brings it to the front (Alt tap if Windows refuses), and sends `KEYEVENTF_UNICODE` presses only.
 - Before every 16 characters it checks the window is still in front; if the user switched, typing stops (`Interrupted`). Never typed elsewhere.
-- Control characters are rejected by the validator, so Enter is never pressed. Consoles, `regedit`, `mmc`, Task Manager, Explorer,
-  Settings and VIERNES itself are refused, so text can never run as a command.
+- Control characters are rejected by the validator, so `type_text` never presses Enter. Consoles, `regedit`, `mmc`, Task Manager,
+  Explorer, Settings and VIERNES itself are refused (`KeyboardTargets`, shared with `press_keys`), so keys can never run a command.
 - Windows 11 Notepad reopens the last tab: text goes where its cursor is, not necessarily a new document.
+
+**Shortcuts** (`PressKeysTool`, `KeyChordParser`, `WindowTextTyper.PressAsync`)
+- Generic actions the model chains in one answer (≤ 3 calls): "abre el bloc de notas, escribe hola y guárdalo" →
+  `type_text` + `press_keys ctrl+s`.
+- `keys`: modifiers `ctrl`/`shift`/`alt` (Spanish `mayus` too) + one key: letter, digit, F1–F12, Enter, Tab, Esc, Space, Backspace,
+  Delete, Home, End, Page Up/Down, arrows (English or Spanish names). Windows key, repeated or unknown parts → refused, nothing pressed.
+- Same window handling as typing; the chord is sent as one `SendInput` batch (modifiers down, key, modifiers up), extended flag on
+  navigation keys. Enter (sends messages, submits forms), Delete, Alt+F4 and Ctrl+W are confirmed first.
+
+**Media** (`MediaControlTool`, `GlobalMediaController`)
+- `GlobalSystemMediaTransportControlsSessionManager` (WinRT): the session Windows shows in its media flyout — Spotify, a browser tab
+  with YouTube, most players. `TryPlay`/`TryPause`/`TrySkipNext`/`TrySkipPrevious`, so "pausa" never starts paused music (a media key would).
+- No session → "No hay nada sonando". Several apps playing → Windows' current session wins.
 
 **Volume** (`CoreAudioVolumeControl`, NAudio CoreAudio): default output device; levels clamped to 0–100.
 

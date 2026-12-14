@@ -25,6 +25,7 @@ internal static class AutomationSetup
         services.AddSingleton<IStartMenuReader, StartMenuReader>();
         services.AddSingleton<ISpotifyClient, SpotifyDesktopClient>();
         services.AddSingleton<ITextTyper, WindowTextTyper>();
+        services.AddSingleton<IMediaController, GlobalMediaController>();
         services.AddSingleton(provider => new ApplicationCatalog(
             options, provider.GetRequiredService<IStartMenuReader>(), provider.GetRequiredService<TimeProvider>()));
 
@@ -34,6 +35,8 @@ internal static class AutomationSetup
         services.AddSingleton<IAssistantTool, SearchYouTubeTool>();
         services.AddSingleton<IAssistantTool, PlayOnSpotifyTool>();
         services.AddSingleton<IAssistantTool, TypeTextTool>();
+        services.AddSingleton<IAssistantTool, PressKeysTool>();
+        services.AddSingleton<IAssistantTool, MediaControlTool>();
         services.AddSingleton<IAssistantTool, OpenUrlTool>();
         services.AddSingleton<IAssistantTool, SetVolumeTool>();
         services.AddSingleton<IAssistantTool, ChangeVolumeTool>();

@@ -23,6 +23,8 @@ internal sealed class ToolTestKit
             new SearchYouTubeTool(Browser, VideoFinder),
             new PlayOnSpotifyTool(Catalog, Spotify, Browser),
             new TypeTextTool(Catalog, Launcher, Typer),
+            new PressKeysTool(Catalog, Launcher, Typer),
+            new MediaControlTool(Media),
             new OpenUrlTool(Browser),
             new SetVolumeTool(Volume),
             new ChangeVolumeTool(Volume),
@@ -48,6 +50,8 @@ internal sealed class ToolTestKit
     public FakeSpotifyClient Spotify { get; } = new();
 
     public FakeTextTyper Typer { get; } = new();
+
+    public FakeMediaController Media { get; } = new();
 
     public FakeVolumeControl Volume { get; } = new();
 

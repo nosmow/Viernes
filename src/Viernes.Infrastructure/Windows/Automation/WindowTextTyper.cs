@@ -5,8 +5,9 @@ using Viernes.Core.Automation;
 namespace Viernes.Infrastructure.Windows.Automation;
 
 /// <summary>
-/// Types into an application's main window with simulated Unicode key presses. Before every few characters it checks
-/// that the window is still in front, so text never lands in another window if the user switches.
+/// Types into an application's main window with simulated Unicode key presses, or presses one shortcut in it. Before
+/// every few characters it checks that the window is still in front, so keys never land in another window if the user
+/// switches.
 /// </summary>
 public sealed class WindowTextTyper : ITextTyper
 {
@@ -22,24 +23,12 @@ public sealed class WindowTextTyper : ITextTyper
         ArgumentNullException.ThrowIfNull(application);
         ArgumentNullException.ThrowIfNull(text);
 
-        var (window, waited) = await WaitForWindowAsync(application, cancellationToken).ConfigureAwait(false);
+        var (window, failure) = await FocusAsync(application, cancellationToken).ConfigureAwait(false);
 
-        if (window == 0)
+        if (failure is { } outcome)
         {
-            return TypingOutcome.NoWindow;
+            return outcome;
         }
-
-        if (waited)
-        {
-            await Task.Delay(NewWindowSettle, cancellationToken).ConfigureAwait(false);
-        }
-
-        if (!KeyboardInput.BringToFront(window))
-        {
-            return TypingOutcome.NotFocused;
-        }
-
-        await Task.Delay(FocusSettle, cancellationToken).ConfigureAwait(false);
 
         for (var start = 0; start < text.Length; start += CharactersPerBatch)
         {
@@ -53,6 +42,51 @@ public sealed class WindowTextTyper : ITextTyper
         }
 
         return TypingOutcome.Typed;
+    }
+
+    public async Task<TypingOutcome> PressAsync(AllowedApplication application, KeyChord chord, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(application);
+        ArgumentNullException.ThrowIfNull(chord);
+
+        var (window, failure) = await FocusAsync(application, cancellationToken).ConfigureAwait(false);
+
+        if (failure is { } outcome)
+        {
+            return outcome;
+        }
+
+        if (!KeyboardInput.IsInFront(window))
+        {
+            return TypingOutcome.Interrupted;
+        }
+
+        KeyboardInput.PressChord(chord.Modifiers, chord.VirtualKey);
+        return TypingOutcome.Typed;
+    }
+
+    // Waits for the window, brings it to the front and lets it settle; on failure returns why.
+    private static async Task<(nint Window, TypingOutcome? Failure)> FocusAsync(AllowedApplication application, CancellationToken cancellationToken)
+    {
+        var (window, waited) = await WaitForWindowAsync(application, cancellationToken).ConfigureAwait(false);
+
+        if (window == 0)
+        {
+            return (0, TypingOutcome.NoWindow);
+        }
+
+        if (waited)
+        {
+            await Task.Delay(NewWindowSettle, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (!KeyboardInput.BringToFront(window))
+        {
+            return (window, TypingOutcome.NotFocused);
+        }
+
+        await Task.Delay(FocusSettle, cancellationToken).ConfigureAwait(false);
+        return (window, null);
     }
 
     private static async Task<(nint Window, bool Waited)> WaitForWindowAsync(AllowedApplication application, CancellationToken cancellationToken)

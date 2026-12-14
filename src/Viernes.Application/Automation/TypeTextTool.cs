@@ -7,20 +7,13 @@ namespace Viernes.Application.Automation;
 
 /// <summary>
 /// type_text: opens an application if needed and types one line of text into it. Enter is never pressed
-/// (control characters are rejected), and consoles, editors of the system and VIERNES itself are refused,
-/// so typed text can never run as a command.
+/// (control characters are rejected), and <see cref="KeyboardTargets"/> refuses consoles, system tools and VIERNES
+/// itself, so typed text can never run as a command.
 /// </summary>
 public sealed class TypeTextTool : IAssistantTool
 {
     public const string TextParameter = "text";
     public const int MaxTextLength = 500;
-
-    // Process names, compared ignoring case.
-    private static readonly HashSet<string> Refused = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "cmd", "powershell", "pwsh", "WindowsTerminal", "wt", "OpenConsole", "conhost", "wsl", "bash",
-        "regedit", "mmc", "Taskmgr", "explorer", "SystemSettings", "Viernes", "Viernes.App",
-    };
 
     private readonly ApplicationCatalog catalog;
     private readonly IApplicationLauncher launcher;
@@ -48,7 +41,7 @@ public sealed class TypeTextTool : IAssistantTool
         var text = arguments.GetString(TextParameter);
         var application = catalog.Find(name) ?? throw new ToolArgumentException(ToolMessages.AppNotAllowed(name));
 
-        if (!application.CanClose || application.ProcessNames.Any(Refused.Contains))
+        if (!KeyboardTargets.Allows(application))
         {
             throw new ToolArgumentException(ToolMessages.CannotTypeIn(application.Name));
         }

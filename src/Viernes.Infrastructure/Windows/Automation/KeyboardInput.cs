@@ -1,16 +1,20 @@
 using System.Runtime.InteropServices;
+using Viernes.Core.Automation;
 
 namespace Viernes.Infrastructure.Windows.Automation;
 
 /// <summary>
-/// Win32 calls to bring a window to the front and send Unicode key presses to it. Only characters are sent,
-/// never virtual keys such as Enter or shortcuts.
+/// Win32 calls to bring a window to the front and send key presses to it: Unicode characters, or one shortcut
+/// built from Ctrl, Shift, Alt and a virtual key.
 /// </summary>
 internal static unsafe partial class KeyboardInput
 {
     private const uint KeyboardInputType = 1;
     private const uint UnicodeFlag = 0x0004;
     private const uint KeyUpFlag = 0x0002;
+    private const uint ExtendedFlag = 0x0001;
+    private const ushort ControlKey = 0x11;
+    private const ushort ShiftKey = 0x10;
     private const ushort AltKey = 0x12;
     private const int RestoreCommand = 9;
 
@@ -49,6 +53,44 @@ internal static unsafe partial class KeyboardInput
 
         Send(inputs);
     }
+
+    /// <summary>Presses the modifiers, taps <paramref name="virtualKey"/> and releases everything, in one atomic batch.</summary>
+    public static void PressChord(KeyModifiers modifiers, ushort virtualKey)
+    {
+        Span<ushort> held = stackalloc ushort[3];
+        var count = 0;
+
+        if (modifiers.HasFlag(KeyModifiers.Control))
+        {
+            held[count++] = ControlKey;
+        }
+
+        if (modifiers.HasFlag(KeyModifiers.Shift))
+        {
+            held[count++] = ShiftKey;
+        }
+
+        if (modifiers.HasFlag(KeyModifiers.Alt))
+        {
+            held[count++] = AltKey;
+        }
+
+        Span<Input> inputs = stackalloc Input[(count * 2) + 2];
+        var extended = IsExtended(virtualKey) ? ExtendedFlag : 0;
+
+        for (var index = 0; index < count; index++)
+        {
+            inputs[index] = Key(held[index], 0, 0);
+            inputs[inputs.Length - 1 - index] = Key(held[index], 0, KeyUpFlag);
+        }
+
+        inputs[count] = Key(virtualKey, 0, extended);
+        inputs[count + 1] = Key(virtualKey, 0, extended | KeyUpFlag);
+        Send(inputs);
+    }
+
+    // Navigation keys share scan codes with the numeric keypad; the extended flag picks the dedicated keys.
+    private static bool IsExtended(ushort virtualKey) => virtualKey is >= 0x21 and <= 0x28 or 0x2E;
 
     private static Input Key(ushort virtualKey, ushort scan, uint flags) =>
         new() { Type = KeyboardInputType, Data = new InputData { Keyboard = new KeyboardData { VirtualKey = virtualKey, Scan = scan, Flags = flags } } };
