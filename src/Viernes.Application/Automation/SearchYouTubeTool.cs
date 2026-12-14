@@ -28,7 +28,7 @@ public sealed class SearchYouTubeTool : IAssistantTool
     public ToolDefinition Definition { get; } = ToolSchema.Define(
         "search_youtube",
         "Plays a song, video, artist or channel on YouTube in the default browser. "
-        + "Use it whenever the user mentions YouTube or wants to play or listen to music or a video.",
+        + "Use it when the user mentions YouTube, or wants music or a video without naming Spotify.",
         ToolParameter.Text(QueryParameter, "Song, video, artist or channel to look for, without the word YouTube.", MaxQueryLength));
 
     public ToolReplyMode ReplyMode => ToolReplyMode.Direct;

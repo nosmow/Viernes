@@ -1,58 +1,122 @@
-using Viernes.Application.Voice;
+using Viernes.Core.Abstractions;
 using Viernes.Core.Automation;
 
 namespace Viernes.Application.Automation;
 
 /// <summary>
-/// Finds an allowed application from the name the user said ("la calculadora", "Bloc de Notas", "notepad").
-/// Names outside the list are never resolved, so the model cannot open arbitrary programs.
+/// Finds the application the user named ("la calculadora", "Bloc de Notas", "spotify"): first in the list from
+/// settings, then among the apps installed on Windows (the Start menu). Targets always come from settings or Windows,
+/// so the model can only pick an app, never a program or a path.
 /// </summary>
 public sealed class ApplicationCatalog
 {
     private static readonly HashSet<string> LeadingWords = new(StringComparer.Ordinal) { "el", "la", "los", "las", "app", "aplicacion", "programa", "de" };
-    private static readonly char[] Separators = [' ', '-', '_', '.'];
-    private readonly List<(string[] Words, AllowedApplication Application)> names = [];
+    private static readonly TimeSpan RescanAfter = TimeSpan.FromSeconds(30);
+    private const int MinPartialLength = 3;
+    private readonly SpokenNameIndex configured;
+    private readonly IStartMenuReader? startMenu;
+    private readonly TimeProvider time;
+    private readonly Lock gate = new();
+    private SpokenNameIndex? installed;
+    private long scannedAt;
 
-    public ApplicationCatalog(AutomationOptions options)
+    /// <param name="startMenu">Where installed apps are read from; null, or DiscoverInstalledApplications off, uses only settings.</param>
+    public ApplicationCatalog(AutomationOptions options, IStartMenuReader? startMenu = null, TimeProvider? time = null)
     {
         ArgumentNullException.ThrowIfNull(options);
         Applications = options.EffectiveApplications.Select(entry => entry.ToAllowedApplication()).ToArray();
-
-        foreach (var application in Applications)
-        {
-            foreach (var name in application.Aliases.Prepend(application.Name))
-            {
-                names.Add((Words(name), application));
-            }
-        }
+        configured = new SpokenNameIndex(Applications);
+        this.startMenu = options.DiscoverInstalledApplications ? startMenu : null;
+        this.time = time ?? TimeProvider.System;
     }
 
+    /// <summary>The applications from settings (or the defaults); installed apps are not listed here.</summary>
     public IReadOnlyList<AllowedApplication> Applications { get; }
+
+    public bool DiscoversInstalledApplications => startMenu is not null;
+
+    /// <summary>Reads the installed apps now, so the first request does not wait for Windows.</summary>
+    public void Refresh()
+    {
+        if (startMenu is null)
+        {
+            return;
+        }
+
+        var applications = startMenu.ReadEntries()
+            .Select(InstalledApplications.FromStartMenu)
+            .OfType<AllowedApplication>()
+            .ToArray();
+
+        lock (gate)
+        {
+            installed = new SpokenNameIndex(applications);
+            scannedAt = time.GetTimestamp();
+        }
+    }
 
     public AllowedApplication? Find(string spokenName)
     {
         ArgumentNullException.ThrowIfNull(spokenName);
-        var heard = Words(spokenName).SkipWhile(LeadingWords.Contains).ToArray();
+        var heard = SpokenNameIndex.Words(spokenName).SkipWhile(LeadingWords.Contains).ToArray();
 
         if (heard.Length == 0)
         {
             return null;
         }
 
-        foreach (var (words, application) in names)
+        var exact = configured.FindExact(heard) ?? Installed(rescanIfStale: false)?.FindExact(heard);
+
+        if (exact is not null)
         {
-            if (words.Length == heard.Length && words.Zip(heard).All(pair => SpokenWord.SoundsAlike(pair.Second, pair.First)))
+            return exact;
+        }
+
+        // An app installed after the last scan is only found by reading the Start menu again.
+        var current = Installed(rescanIfStale: true);
+        return current?.FindExact(heard) ?? FindPartial(heard, current);
+    }
+
+    // "edge" finds "Microsoft Edge"; when two apps fit equally well ("studio") nothing is guessed.
+    private AllowedApplication? FindPartial(string[] heard, SpokenNameIndex? current)
+    {
+        if (string.Concat(heard).Length < MinPartialLength)
+        {
+            return null;
+        }
+
+        var candidates = configured.FindPartial(heard)
+            .Concat(current?.FindPartial(heard) ?? [])
+            .GroupBy(candidate => candidate.ExtraWords)
+            .OrderBy(group => group.Key)
+            .FirstOrDefault();
+
+        var best = candidates?.Select(candidate => candidate.Application).DistinctBy(application => application.Target).ToArray();
+        return best is { Length: 1 } ? best[0] : null;
+    }
+
+    private SpokenNameIndex? Installed(bool rescanIfStale)
+    {
+        if (startMenu is null)
+        {
+            return null;
+        }
+
+        lock (gate)
+        {
+            var fresh = installed is not null && (!rescanIfStale || time.GetElapsedTime(scannedAt) < RescanAfter);
+
+            if (fresh)
             {
-                return application;
+                return installed;
             }
         }
 
-        return null;
-    }
+        Refresh();
 
-    private static string[] Words(string name) =>
-        name.Split(Separators, StringSplitOptions.RemoveEmptyEntries)
-            .Select(SpokenWord.Normalize)
-            .Where(word => word.Length > 0)
-            .ToArray();
+        lock (gate)
+        {
+            return installed;
+        }
+    }
 }

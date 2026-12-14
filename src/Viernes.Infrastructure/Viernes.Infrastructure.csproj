@@ -15,6 +15,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- UI Automation (System.Windows.Automation) to press Play in the Spotify app. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Viernes.UnitTests" />
     <InternalsVisibleTo Include="Viernes.IntegrationTests" />
   </ItemGroup>

@@ -16,6 +16,8 @@ public sealed class ActionLogPrivacyTests
     {
         { "search_web", $$"""{"query":"{{Secret}}"}""" },
         { "search_youtube", $$"""{"query":"{{Secret}}"}""" },
+        { "play_on_spotify", $$"""{"query":"{{Secret}}"}""" },
+        { "type_text", $$"""{"app_name":"bloc de notas","text":"{{Secret}}"}""" },
         { "open_url", $$"""{"url":"https://example.com/?q={{Secret}}"}""" },
         { "open_url", $$"""{"url":"javascript:{{Secret}}"}""" },
         { "open_app", $$"""{"app_name":"{{Secret}}"}""" },

@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="4,16,4,4">
-            <TextBlock Text="APLICACIONES PERMITIDAS" Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Text="APLICACIONES CONOCIDAS" Style="{StaticResource SectionTitleStyle}" />
             <ItemsControl ItemsSource="{Binding Applications}" AutomationProperties.Name="Aplicaciones permitidas">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -21,7 +21,7 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
             <TextBlock Style="{StaticResource CaptionStyle}" TextWrapping="Wrap"
-                       Text="Para añadir o quitar aplicaciones edita la sección Automation de settings.json en %LOCALAPPDATA%\Viernes y reinicia VIERNES." />
+                       Text="{Binding ApplicationsNote}" />
 
             <Separator Margin="0,20" />
 

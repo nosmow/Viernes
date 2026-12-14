@@ -5,7 +5,7 @@ using Viernes.Core.Tools;
 namespace Viernes.Application.Automation;
 
 /// <summary>
-/// open_app: opens an application from the allow list. The model only gives a name; the program comes from settings.
+/// open_app: opens an installed or listed application. The model only gives a name; the program comes from settings or the Start menu.
 /// </summary>
 public sealed class OpenApplicationTool : IAssistantTool
 {
@@ -22,8 +22,8 @@ public sealed class OpenApplicationTool : IAssistantTool
 
     public ToolDefinition Definition { get; } = ToolSchema.Define(
         "open_app",
-        "Opens an application from the user's allowed list.",
-        ToolParameter.Text(AppNameParameter, "Application name as the user said it, e.g. bloc de notas, calculadora, paint.", MaxNameLength));
+        "Opens an application installed on this computer or from the user's list.",
+        ToolParameter.Text(AppNameParameter, "Application name as the user said it, e.g. bloc de notas, spotify, chrome.", MaxNameLength));
 
     public ToolReplyMode ReplyMode => ToolReplyMode.Direct;
 

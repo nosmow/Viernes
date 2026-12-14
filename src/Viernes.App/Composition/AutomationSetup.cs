@@ -22,12 +22,18 @@ internal static class AutomationSetup
         services.AddSingleton<IVolumeControl, CoreAudioVolumeControl>();
         services.AddSingleton<INetworkStatusService, WinRtNetworkStatusService>();
         services.AddSingleton<ISystemInformationService, SystemInformationService>();
-        services.AddSingleton<ApplicationCatalog>();
+        services.AddSingleton<IStartMenuReader, StartMenuReader>();
+        services.AddSingleton<ISpotifyClient, SpotifyDesktopClient>();
+        services.AddSingleton<ITextTyper, WindowTextTyper>();
+        services.AddSingleton(provider => new ApplicationCatalog(
+            options, provider.GetRequiredService<IStartMenuReader>(), provider.GetRequiredService<TimeProvider>()));
 
         services.AddSingleton<IAssistantTool, OpenApplicationTool>();
         services.AddSingleton<IAssistantTool, CloseApplicationTool>();
         services.AddSingleton<IAssistantTool, SearchWebTool>();
         services.AddSingleton<IAssistantTool, SearchYouTubeTool>();
+        services.AddSingleton<IAssistantTool, PlayOnSpotifyTool>();
+        services.AddSingleton<IAssistantTool, TypeTextTool>();
         services.AddSingleton<IAssistantTool, OpenUrlTool>();
         services.AddSingleton<IAssistantTool, SetVolumeTool>();
         services.AddSingleton<IAssistantTool, ChangeVolumeTool>();

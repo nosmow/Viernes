@@ -1,0 +1,18 @@
+using Viernes.Core.Abstractions;
+using Viernes.Core.Automation;
+
+namespace Viernes.UnitTests.TestDoubles;
+
+/// <summary>Records typed text and returns a chosen outcome.</summary>
+internal sealed class FakeTextTyper : ITextTyper
+{
+    public List<(string App, string Text)> Typed { get; } = [];
+
+    public TypingOutcome Outcome { get; set; } = TypingOutcome.Typed;
+
+    public Task<TypingOutcome> TypeAsync(AllowedApplication application, string text, CancellationToken cancellationToken)
+    {
+        Typed.Add((application.Name, text));
+        return Task.FromResult(Outcome);
+    }
+}

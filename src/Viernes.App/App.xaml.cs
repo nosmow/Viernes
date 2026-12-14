@@ -7,6 +7,7 @@ using Viernes.App.Composition;
 using Viernes.App.Configuration;
 using Viernes.App.Presentation;
 using Viernes.App.Views;
+using Viernes.Application.Automation;
 using Viernes.Infrastructure.Configuration;
 
 namespace Viernes.App;
@@ -33,6 +34,8 @@ public partial class App : System.Windows.Application
 
         StartupLog.Write(logger, settings);
         host.Services.GetRequiredService<ThemeManager>().ApplySaved();
+        var catalog = host.Services.GetRequiredService<ApplicationCatalog>();
+        _ = Task.Run(catalog.Refresh);
         host.Services.GetRequiredService<ModelLifetime>().PreloadWhenListening(host.Services.GetRequiredService<ViewModels.VoiceViewModel>());
         var window = host.Services.GetRequiredService<MainWindow>();
         MainWindow = window;

@@ -6,7 +6,7 @@ using Viernes.Core.Tools;
 namespace Viernes.Application.Automation;
 
 /// <summary>
-/// close_app: asks an allowed, running application to close after the user confirms. It is never killed,
+/// close_app: asks a known, running application to close after the user confirms. It is never killed,
 /// so it can still ask to save unsaved work.
 /// </summary>
 public sealed class CloseApplicationTool : IAssistantTool
@@ -22,7 +22,7 @@ public sealed class CloseApplicationTool : IAssistantTool
 
     public ToolDefinition Definition { get; } = ToolSchema.Define(
         "close_app",
-        "Closes a running application from the user's allowed list. Requires user confirmation.",
+        "Closes a running application. Requires user confirmation.",
         ToolParameter.Text(OpenApplicationTool.AppNameParameter, "Application name as the user said it.", OpenApplicationTool.MaxNameLength));
 
     public ToolReplyMode ReplyMode => ToolReplyMode.Direct;

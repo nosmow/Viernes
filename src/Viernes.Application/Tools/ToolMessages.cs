@@ -22,6 +22,7 @@ public static class ToolMessages
         "Windows no me permite controlar el Wi-Fi. Abrí la configuración de Wi-Fi para que lo cambies tú.";
     public const string WifiUnavailable = "El Wi-Fi está bloqueado por el sistema, por ejemplo por el modo avión o un interruptor.";
     public const string WifiOffQuestion = "Si apago el Wi-Fi perderás la conexión a Internet. ¿Lo apago?";
+    public const string NothingToType = "No me dijiste qué escribir.";
     public const string UrlRejected = "Solo puedo abrir direcciones web normales que empiecen por http o https.";
 
     public static string TooManyActions(int maximum) => $"No hago más de {maximum} acciones a la vez; pídeme el resto después.";
@@ -29,7 +30,7 @@ public static class ToolMessages
     public static string OutOfRange(int minimum, int maximum) => $"El valor debe estar entre {minimum} y {maximum}.";
 
     public static string AppNotAllowed(string name) =>
-        $"«{name}» no está en tu lista de aplicaciones permitidas. Puedes añadirla en settings.json.";
+        $"No encontré «{name}» entre tus aplicaciones. Si está instalada, dime su nombre como aparece en el menú Inicio.";
 
     public static string AppOpened(string name) => $"Abrí {name}.";
 
@@ -51,6 +52,22 @@ public static class ToolMessages
     public static string YouTubeVideoOpened(string query) => $"Puse «{query}» en YouTube.";
 
     public static string YouTubeSearchOpened(string query) => $"No pude elegir un video, así que abrí YouTube con la búsqueda «{query}».";
+
+    public static string SpotifyPlaying(string query) => $"Puse «{query}» en Spotify.";
+
+    public static string SpotifySearchOpened(string query) =>
+        $"Abrí Spotify buscando «{query}», pero no pude darle a reproducir; elige el resultado.";
+
+    public static string SpotifyWebOpened(string query) =>
+        $"No encontré Spotify instalado, así que abrí Spotify web buscando «{query}».";
+
+    public static string CannotTypeIn(string name) => $"No tengo permitido escribir en {name}.";
+
+    public static string TextTyped(string name) => $"Escribí el texto en {name}.";
+
+    public static string TypingInterrupted(string name) => $"Dejé de escribir en {name} porque cambiaste de ventana.";
+
+    public static string TypingNotFocused(string name) => $"Windows no me dejó traer {name} al frente, así que no escribí nada.";
 
     public static string UrlOpened(string host) => $"Abrí {host} en el navegador.";
 

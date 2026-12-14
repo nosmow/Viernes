@@ -26,6 +26,8 @@ At most `MaxToolRounds` (2) model calls may request tools in one turn, so a conf
 | `close_app` | `app_name` (≤ 60) | **always** | fixed text |
 | `search_web` | `query` (≤ 200) | no | fixed text |
 | `search_youtube` | `query` (≤ 200) | no | fixed text |
+| `play_on_spotify` | `query` (≤ 200) | no | fixed text |
+| `type_text` | `app_name` (≤ 60), `text` (≤ 500, one line) | no | fixed text |
 | `open_url` | `url` (≤ 2048) | no | fixed text |
 | `set_volume` | `level` 0–100 | no | fixed text |
 | `change_volume` | `step` −100…100 | no | fixed text |
@@ -41,11 +43,18 @@ At most `MaxToolRounds` (2) model calls may request tools in one turn, so a conf
 ## Rules per area
 
 **Applications** (`ApplicationCatalog`, `ShellApplicationLauncher`)
-- Only aliases from `Automation:AllowedApplications` (settings.json). If the list is empty, defaults apply:
-  Bloc de notas, Calculadora, Paint, Explorador de archivos, Configuración.
+- Lookup order: names/aliases from `Automation:AllowedApplications` (settings.json; if empty, defaults apply:
+  Bloc de notas, Calculadora, Paint, Explorador de archivos, Configuración), then **installed apps** from the Start menu.
+- Installed apps (`DiscoverInstalledApplications`, default `true`): `StartMenuReader` reads `shell:AppsFolder` via the
+  `Shell.Application` COM object (~1 s, warmed up in the background at startup; re-read on a miss if older than 30 s).
+  `InstalledApplications.FromStartMenu` keeps registered app ids (→ `shell:AppsFolder\<id>`), `.exe` paths and game URIs
+  (`steam://rungameid/`, `uplay://launch/`, `com.epicgames.launcher://apps/`); drops web links, documents, `.chm`/`.msc`/`.ini`,
+  the Recycle Bin and uninstallers. Target always comes from Windows, never from the model.
+- Partial names: "edge" → "Microsoft Edge" when exactly one app has the fewest extra words; ties ("studio") resolve to nothing.
+- Installed apps can only be closed when their id is an `.exe` path (process name = file name); Store apps, Office, Chrome… open only.
 - `Target`: executable, `shell:AppsFolder\<AUMID>` or `ms-settings:` page. Scripts and shortcuts
   (`.bat .cmd .ps1 .vbs .js .hta .msc .reg .lnk .scr`…) are rejected when settings load.
-- Unknown alias → "no está en tu lista", nothing runs (the model may invent names).
+- Unknown name → "No encontré «…» entre tus aplicaciones", nothing runs (the model may invent names).
 - Close is **graceful only**: `CloseMainWindow`, or `WM_CLOSE` to the frame window for packaged apps (`PackagedAppWindows`).
   Never `Kill`: if the app asks to save, VIERNES reports "sigue abierta".
 - File Explorer can be opened but not closed (its process also draws the taskbar and desktop).
@@ -58,6 +67,25 @@ At most `MaxToolRounds` (2) model calls may request tools in one turn, so a conf
 - `search_youtube` plays the top result: `YouTubeVideoFinder` reads the results page (no API key, 5 s timeout, 4 MB cap) and keeps only the
   first `"videoRenderer"` id (ads and shorts skipped), checked again as 11 chars `[A-Za-z0-9_-]` before building `youtube.com/watch?v=<id>`.
   Nothing else from the page is kept or sent to the model. Offline or page format changed → opens the results page instead.
+
+**Spotify** (`PlayOnSpotifyTool`, `SpotifyDesktopClient`, `SpotifySearchPage`)
+- Spotify in the catalog (Start menu or settings) → opens `spotify:search:<escaped query>`, then presses Play on the top result through
+  UI Automation: the grid labelled `Search results` whose parent group names the query; its first row is the top result (song, artist,
+  album or playlist) and that row's first button is Play. Works with Spotify Free; no Web API, credentials or network calls.
+- The list is redrawn after the page changes, so a top result is trusted at once only if it contains a query word, otherwise after 1.5 s.
+- Spotify's window title becomes `Artist - Song` while playing: if it already names the top result nothing is pressed (so a repeat never
+  pauses); after a press it must change within 1.5 s or Play is pressed again (3 presses at most).
+- All within 8.5 s (tool limit 10 s). Results late (cold start) or Spotify's layout changed → the search stays open and VIERNES says so.
+- Not installed → `open.spotify.com/search/<query>` in the browser; the user picks the result.
+- `search_youtube` is described as the tool for music *unless Spotify is named*; before, every song went to YouTube.
+
+**Typing** (`TypeTextTool`, `WindowTextTyper`, `KeyboardInput`)
+- Target is a catalog app with known process names (so discovered Store apps without an `.exe` cannot be typed into). Launched if not running.
+- Waits ≤ 6 s for its visible main window, brings it to the front (Alt tap if Windows refuses), and sends `KEYEVENTF_UNICODE` presses only.
+- Before every 16 characters it checks the window is still in front; if the user switched, typing stops (`Interrupted`). Never typed elsewhere.
+- Control characters are rejected by the validator, so Enter is never pressed. Consoles, `regedit`, `mmc`, Task Manager, Explorer,
+  Settings and VIERNES itself are refused, so text can never run as a command.
+- Windows 11 Notepad reopens the last tab: text goes where its cursor is, not necessarily a new document.
 
 **Volume** (`CoreAudioVolumeControl`, NAudio CoreAudio): default output device; levels clamped to 0–100.
 
@@ -78,6 +106,7 @@ and no no word. "Sí, pero no" counts as **no**. Silence until the timeout count
 ```json
 "Automation": {
   "DisabledTools": [ "set_wifi" ],
+  "DiscoverInstalledApplications": true,
   "AllowedApplications": [
     { "Name": "Spotify", "Aliases": [ "música" ], "Target": "shell:AppsFolder\\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify", "ProcessNames": [ "Spotify" ] }
   ],
@@ -88,7 +117,7 @@ and no no word. "Sí, pero no" counts as **no**. Silence until the timeout count
 }
 ```
 Listing any application replaces the defaults. Invalid values stop startup with a clear message (`AutomationOptions.Validate`).
-The Settings tab shows the effective list (read only; edit settings.json).
+The Settings tab shows the effective list (read only; edit settings.json); installed apps are not listed there.
 
 ## Logging and privacy
 

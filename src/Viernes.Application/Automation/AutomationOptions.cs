@@ -13,6 +13,9 @@ public sealed record AutomationOptions
     // The configuration binder appends to existing collections, so the defaults are applied only when none is configured.
     public IReadOnlyList<AllowedApplicationOptions> AllowedApplications { get; init; } = [];
 
+    /// <summary>Also opens any app from the Windows Start menu, not only the ones listed here.</summary>
+    public bool DiscoverInstalledApplications { get; init; } = true;
+
     public IReadOnlyList<AllowedApplicationOptions> EffectiveApplications =>
         AllowedApplications.Count > 0 ? AllowedApplications : DefaultApplications.All;
 
